@@ -5,7 +5,7 @@
     "development_ref": "main"
   },
   "sapid": {
-    "repository": "sapid-ui/sapid",
+    "repository": "taidge/sapid",
     "revision": "47e3cbdc9d1760115be88913941087f17746686f",
     "development_ref": "main"
   }

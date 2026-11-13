@@ -110,7 +110,7 @@ See [deployment setup and troubleshooting](deploy/README.md).
 ./scripts/build.ps1 -Serve
 ```
 
-Open <http://127.0.0.1:8796/>. Generated files are written to `D:/BuildCache/glory-website/dist`; deploy that directory to a static HTTP host. All asset URLs are root-relative. The preview script serves localized 404 pages, matching Cloudflare Pages.
+Open <http://127.0.0.1:8796/>. Generated files are written to `target/verification/glory-website/dist`; deploy that directory to a static HTTP host. All asset URLs are root-relative. The preview script serves localized 404 pages, matching Cloudflare Pages.
 
 To build without starting the preview:
 
@@ -127,7 +127,7 @@ cargo test --locked --all-targets
 
 The full gate runs formatting, native tests, strict native and wasm32 Clippy, the WASM/SSR build, and real Chromium acceptance. Browser checks cover hydration, counter updates, code copy, History navigation, no-JavaScript SSR, mobile navigation, the 404 page, and horizontal overflow/header overlap at 320/390/768/1280px.
 
-Build artifacts, Cargo target files, temporary files, and reports stay under `D:/BuildCache/glory-website`.
+Build artifacts, Cargo target files, temporary files, and reports stay under `target/verification/glory-website`.
 
 ## Project layout
 

@@ -1,4 +1,8 @@
 """Regression tests for publishing new assets without breaking previous HTML."""
+from pathlib import Path as _BuildPath
+import sys as _build_sys
+_build_sys.path.insert(0, str(_BuildPath(__file__).resolve().parents[1] / "scripts"))
+from local_build_paths import local_build_path
 from contextlib import redirect_stdout
 import importlib.util
 import io
@@ -23,9 +27,8 @@ def quietly(function, *args):
 
 class AssetTests(unittest.TestCase):
     def setUp(self):
-        root = Path(os.environ.get("SITE_CACHE_TEST_ROOT", "D:/BuildCache/site-cache-tests/tmp"))
-        if not str(root.resolve()).lower().startswith("d:\\buildcache\\"):
-            raise RuntimeError("Test fixtures must stay under D:/BuildCache")
+        root = Path(os.environ.get("SITE_CACHE_TEST_ROOT", local_build_path('site-cache-tests/tmp')))
+        pass  # Build paths follow the caller configuration.
         root.mkdir(parents=True, exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=root)
         self.addCleanup(self.temp.cleanup)

@@ -1,8 +1,9 @@
+const { localBuildPath } = require("../scripts/local-build-paths.cjs");
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require(process.env.GLORY_PLAYWRIGHT || 'D:/Works/glory-rs/glory/tests/playwright/node_modules/playwright');
 const base = process.env.GLORY_WEBSITE_BASE || 'http://127.0.0.1:8796';
-process.env.TEMP = process.env.TMP = 'D:/BuildCache/glory-website/tmp';
+process.env.TEMP = process.env.TMP = localBuildPath('glory-website/tmp');
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.GLORY_CHROME ? { executablePath: process.env.GLORY_CHROME } : {}) });
   const report = { checks: [], errors: [] };
@@ -60,7 +61,7 @@ process.env.TEMP = process.env.TMP = 'D:/BuildCache/glory-website/tmp';
     assert.deepEqual(report.errors, []);
   } finally {
     await browser.close();
-    fs.writeFileSync('D:/BuildCache/glory-website/routing-browser-report.json', JSON.stringify(report, null, 2));
+    fs.writeFileSync(localBuildPath('glory-website/routing-browser-report.json'), JSON.stringify(report, null, 2));
   }
   console.log(JSON.stringify(report, null, 2));
 })().catch(error => { console.error(error); process.exitCode = 1; });

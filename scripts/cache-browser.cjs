@@ -1,3 +1,4 @@
+const { localBuildPath } = require("./local-build-paths.cjs");
 // Exercise a two-generation deployment with the real SSR/CSR + release WASM.
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -5,7 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require(process.env.GLORY_PLAYWRIGHT || process.env.SAPID_PLAYWRIGHT || 'D:/Works/glory-rs/glory/tests/playwright/node_modules/playwright');
-process.env.TEMP = process.env.TMP = 'D:/BuildCache/site-cache-tests/tmp';
+process.env.TEMP = process.env.TMP = localBuildPath('site-cache-tests/tmp');
 fs.mkdirSync(process.env.TEMP, { recursive: true });
 const directory = path.resolve(process.argv[2]);
 const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'asset-manifest.json')));

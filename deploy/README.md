@@ -74,7 +74,7 @@ repository alone does not trigger a website deployment.
 
 Rust 1.98.0, wasm-bindgen-cli 0.2.129, and Wrangler 4.152.0 are pinned. Rust
 toolchains, Cargo caches/targets, npm cache, temporary files, and site output
-are under `D:/BuildCache/glory-website`. The workflow verifies Cargo's actual
+are under `target/verification/glory-website`. The workflow verifies Cargo's actual
 target directory before compiling the site.
 
 Native tests, strict native/WASM Clippy, and bilingual Chromium acceptance must
@@ -93,7 +93,7 @@ For a local production build with `wasm-bindgen` 0.2.129 on PATH:
 ```
 
 Alternatively, pass `-Bindgen D:/path/to/wasm-bindgen.exe`. Output is
-`D:/BuildCache/glory-website/dist`. Each build removes the old output directory
+`target/verification/glory-website/dist`. Each build removes the old output directory
 before generation. Individual assets above Pages' 25 MiB limit are rejected.
 
 English and `/zh/` routes are prerendered to their own `index.html`, with a

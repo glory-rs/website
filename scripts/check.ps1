@@ -1,14 +1,15 @@
 param([switch]$Browser)
+. "$PSScriptRoot/local-build-paths.ps1"
+
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $projectRoot
 try {
-    $env:CARGO_HOME = 'D:/BuildCache/glory-semantic-ui/cargo'
-    $env:CARGO_TARGET_DIR = 'D:/BuildCache/glory-website/target'
+
+    $env:CARGO_TARGET_DIR = Get-NormalCargoTarget
     $env:CARGO_BUILD_JOBS = '2'
     $env:CARGO_INCREMENTAL = '0'
-    $env:TEMP = 'D:/BuildCache/glory-website/tmp'
-    $env:TMP = $env:TEMP
+
     New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
     cargo fmt --all -- --check
     if ($LASTEXITCODE -ne 0) { throw 'format check failed' }

@@ -13,20 +13,14 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BUILD_ROOT: D:/BuildCache/glory-website
-  CARGO_HOME: D:/BuildCache/glory-website/cargo
-  CARGO_TARGET_DIR: D:/BuildCache/glory-website/target
-  RUSTUP_HOME: D:/BuildCache/glory-website/rustup
+  BUILD_ROOT: ${{ github.workspace }}/website/target/verification/glory-website
+  CARGO_TARGET_DIR: ${{ github.workspace }}/website/target
   CARGO_INCREMENTAL: '0'
   CARGO_BUILD_JOBS: '2'
-  TEMP: D:/BuildCache/glory-website/tmp
-  TMP: D:/BuildCache/glory-website/tmp
-  PYTHONPYCACHEPREFIX: D:/BuildCache/glory-website/pycache
-  npm_config_cache: D:/BuildCache/glory-website/npm
   WRANGLER_SEND_METRICS: 'false'
   RUST_VERSION: 1.98.0
   WASM_BINDGEN_VERSION: 0.2.130
-  PLAYWRIGHT_BROWSERS_PATH: D:/BuildCache/glory-website/browsers
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/website/target/verification/glory-website/browsers
 
 jobs:
   deploy:
@@ -85,17 +79,16 @@ jobs:
       - name: Prepare D drive build directories
         run: |
           if (-not (Test-Path D:/)) { throw 'This build requires a D drive' }
-          New-Item -ItemType Directory -Force -Path $env:BUILD_ROOT,$env:TEMP,$env:CARGO_HOME,$env:RUSTUP_HOME | Out-Null
-          "$env:CARGO_HOME/bin" >> $env:GITHUB_PATH
+          New-Item -ItemType Directory -Force -Path $env:BUILD_ROOT,$env:TEMP | Out-Null
 
       - name: Cache Rust tools and build outputs on D drive
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
-            D:/BuildCache/glory-website/cargo
-            D:/BuildCache/glory-website/rustup
-            D:/BuildCache/glory-website/target
-            D:/BuildCache/glory-website/tools
+            ${{ github.workspace }}/website/target/verification/glory-website/cargo
+            ${{ github.workspace }}/website/target/verification/glory-website/rustup
+            ${{ github.workspace }}/website/target/verification/glory-website/target
+            ${{ github.workspace }}/website/target/verification/glory-website/tools
           key: website-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.WASM_BINDGEN_VERSION }}-${{ hashFiles('website/Cargo.lock', 'website/deploy/dependencies.json') }}
 
       - name: Install Rust
@@ -168,7 +161,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: website-dist
-          path: D:/BuildCache/glory-website/dist
+          path: ${{ github.workspace }}/website/target/verification/glory-website/dist
           if-no-files-found: error
           retention-days: 30
 

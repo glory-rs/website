@@ -2,9 +2,11 @@ param(
     [switch]$Serve,
     [switch]$Browser,
     [switch]$Release,
-    [string]$BuildRoot = 'D:/BuildCache/glory-website',
+    [string]$BuildRoot = "$PSScriptRoot/../target/verification/glory-website",
     [string]$Bindgen = 'wasm-bindgen'
 )
+. "$PSScriptRoot/local-build-paths.ps1"
+
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $savedEnvironment = @{}
@@ -18,15 +20,11 @@ function Invoke-WebsiteCargo {
 Push-Location $projectRoot
 try {
     $BuildRoot = [IO.Path]::GetFullPath($BuildRoot)
-    if ($BuildRoot -notmatch '^D:\\BuildCache\\[^\\]+') { throw 'BuildRoot must be inside D:/BuildCache' }
-    if (-not $env:CARGO_HOME) { $env:CARGO_HOME = 'D:/BuildCache/glory-semantic-ui/cargo' }
-    if ([IO.Path]::GetFullPath($env:CARGO_HOME) -notmatch '^D:\\BuildCache\\[^\\]+') { throw 'CARGO_HOME must be inside D:/BuildCache' }
-    $env:CARGO_TARGET_DIR = "$BuildRoot/target"
+
+    $env:CARGO_TARGET_DIR = Get-NormalCargoTarget
     $env:CARGO_BUILD_JOBS = '2'
     $env:CARGO_INCREMENTAL = '0'
-    $env:TEMP = "$BuildRoot/tmp"
-    $env:TMP = $env:TEMP
-    $env:PYTHONPYCACHEPREFIX = "$BuildRoot/pycache"
+
     $dist = "$BuildRoot/dist"
     New-Item -ItemType Directory -Force -Path $BuildRoot,$env:TEMP | Out-Null
     # Generate into an empty directory so removed routes/assets cannot survive a rebuild.

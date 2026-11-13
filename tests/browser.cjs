@@ -1,10 +1,11 @@
+const { localBuildPath } = require("../scripts/local-build-paths.cjs");
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.GLORY_PLAYWRIGHT || 'D:/Works/glory-rs/glory/tests/playwright/node_modules/playwright');
 
-process.env.TEMP = process.env.TMP = 'D:/BuildCache/glory-website/tmp';
+process.env.TEMP = process.env.TMP = localBuildPath('glory-website/tmp');
 const base = process.env.GLORY_WEBSITE_BASE || 'http://127.0.0.1:8796';
-const output = process.env.GLORY_WEBSITE_REPORT || 'D:/BuildCache/glory-website/browser-report.json';
+const output = process.env.GLORY_WEBSITE_REPORT || localBuildPath('glory-website/browser-report.json');
 fs.mkdirSync(process.env.TEMP, { recursive: true });
 const plain = text => text.replace(/[\u2068\u2069]/g, '');
 
@@ -117,7 +118,7 @@ const plain = text => text.replace(/[\u2068\u2069]/g, '');
       assert.equal(await mobileSection.locator('.is-active').count(), 1);
       assert.equal(await mobileSection.locator('[aria-current="location"]').getAttribute('href'), `${prefix}/docs/`);
       assert.equal(await mobileSection.getByRole('link', { name: 'Sapid ↗', exact: true }).getAttribute('href'), 'https://sapid.taidge.org/');
-      await page.screenshot({ path: `D:/BuildCache/glory-website/navigation-mobile-${prefix ? 'zh' : 'en'}.png` });
+      await page.screenshot({ path: localBuildPath(`glory-website/navigation-mobile-${prefix ? 'zh' : 'en'}.png`) });
       await mobileSection.locator(`a[href="${prefix}/docs/"]`).click();
       await page.waitForURL(`${base}${prefix}/docs/`);
       await page.locator('.mobile-nav').waitFor({ state: 'hidden' });
@@ -365,29 +366,29 @@ const plain = text => text.replace(/[\u2068\u2069]/g, '');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`${base}/zh/`);
     await page.waitForFunction(() => window.gloryReady === true);
-    await page.screenshot({ path: 'D:/BuildCache/glory-website/zh-home.png', fullPage: false });
+    await page.screenshot({ path: localBuildPath('glory-website/zh-home.png'), fullPage: false });
     await page.goto(`${base}/zh/docs/i18n/`);
     await page.waitForFunction(() => window.gloryReady === true);
     await zhPicker.click();
     await page.getByRole('menu', { name: '简体中文', exact: true }).waitFor();
-    await page.screenshot({ path: 'D:/BuildCache/glory-website/zh-i18n-guide.png', fullPage: false });
+    await page.screenshot({ path: localBuildPath('glory-website/zh-i18n-guide.png'), fullPage: false });
 
     await page.goto(`${base}/docs/widgets/`);
     await page.waitForFunction(() => window.gloryReady === true);
     await page.locator('.docs-sidebar a[href="/docs/"]').hover();
-    await page.screenshot({ path: 'D:/BuildCache/glory-website/navigation-widgets.png', fullPage: false });
+    await page.screenshot({ path: localBuildPath('glory-website/navigation-widgets.png'), fullPage: false });
     await page.goto(`${base}/zh/docs/`);
     await page.waitForFunction(() => window.gloryReady === true);
     await page.locator('.docs-map').scrollIntoViewIfNeeded();
-    await page.screenshot({ path: 'D:/BuildCache/glory-website/navigation-overview.png', fullPage: false });
+    await page.screenshot({ path: localBuildPath('glory-website/navigation-overview.png'), fullPage: false });
 
     await page.goto(`${base}/zh/docs/`);
     await page.waitForFunction(() => window.gloryReady === true);
-    await page.screenshot({ path: 'D:/BuildCache/glory-website/reading-desktop.png' });
+    await page.screenshot({ path: localBuildPath('glory-website/reading-desktop.png') });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${base}/zh/docs/`);
     await page.waitForFunction(() => window.gloryReady === true);
-    await page.screenshot({ path: 'D:/BuildCache/glory-website/reading-mobile.png' });
+    await page.screenshot({ path: localBuildPath('glory-website/reading-mobile.png') });
 
     assert.deepEqual(report.errors, [], 'Browser console and hydration errors');
     check('No browser console or hydration errors');
