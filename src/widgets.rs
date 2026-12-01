@@ -153,7 +153,7 @@ pub fn header(locale: Locale, current: Route) -> impl Widget {
                         .class("desktop-nav")
                         .fill(primary_links(locale, current, false)),
                     view().class("header-actions").fill((
-                        copy("version", "v0.6.0"),
+                        copy("version", "0.9.1-dev"),
                         external("GitHub", "https://github.com/glory-rs/glory", "github-link"),
                         language_picker(locale, current),
                         sapid::button()

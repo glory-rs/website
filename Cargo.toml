@@ -13,8 +13,8 @@ resolver = "3"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { path = "../glory/crates/glory", version = "=0.6.1", default-features = false, features = ["web", "ssr", "hydrate", "i18n", "dsl", "routing"] }
-sapid = { path = "../sapid", version = "=0.6.1", features = ["code"] }
+glory = { path = "../glory/crates/glory", version = "=0.9.1", default-features = false, features = ["web", "ssr", "hydrate", "i18n", "dsl", "routing"] }
+sapid = { path = "../sapid", version = "=0.9.1", features = ["code"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"
@@ -24,3 +24,6 @@ web-sys = { version = "=0.3.107", features = ["Window", "Document", "Element", "
 lto = true
 opt-level = "z"
 codegen-units = 1
+
+[patch."https://github.com/glory-rs/glory"]
+glory = { path = "../glory/crates/glory" }

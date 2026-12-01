@@ -1,5 +1,5 @@
 use crate::Locale;
-use crate::{Route, components::link, components::*};
+use crate::{Route, widgets::link, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
 
@@ -81,7 +81,7 @@ pub fn architecture(locale: Locale) -> impl Widget {
         Box::new(view().class("docs-callout").fill((
             copy("docs-callout-title", locale.text("display-layers-title")),
             copy("", locale.text("display-layers-body")),
-            crate::components::link(locale, locale.text("display-home-link"), Route::Display, "text-link"),
+            crate::widgets::link(locale, locale.text("display-home-link"), Route::Display, "text-link"),
         ))),
         Box::new(heading(2, "docs-heading", locale.text("architecture-a-retained-tree-not-a-virtual-dom"))),
         Box::new(copy(
@@ -141,7 +141,7 @@ pub fn architecture(locale: Locale) -> impl Widget {
         )),
         Box::new(copy(
             "docs-paragraph",
-            locale.text("architecture-ownership-also-explains-independent-component-state-two-mounts-of"),
+            locale.text("architecture-ownership-also-explains-independent-widget-state-two-mounts-of"),
         )),
         Box::new(link(locale, locale.text("architecture-review-cage-bond-and-vary-ownership"), Route::Reactivity, "text-link")),
         Box::new(heading(2, "docs-heading", locale.text("architecture-one-semantic-model-replaceable-hosts"))),

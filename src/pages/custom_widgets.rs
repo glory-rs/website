@@ -1,5 +1,5 @@
 use crate::Locale;
-use crate::{Route, components::link, components::*};
+use crate::{Route, widgets::link, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
 
@@ -113,12 +113,12 @@ pub fn custom_widgets(locale: Locale) -> impl Widget {
         Box::new(view().class("docs-callout").fill((
             copy("docs-callout-title", locale.text("display-widget-guide-title")),
             copy("", locale.text("display-widget-guide-body")),
-            crate::components::link(locale, locale.text("display-home-link"), Route::Display, "text-link"),
+            crate::widgets::link(locale, locale.text("display-home-link"), Route::Display, "text-link"),
         ))),
         Box::new(heading(2, "docs-heading", locale.text("custom-widgets-a-complete-counter"))),
         Box::new(copy(
             "docs-paragraph",
-            locale.text("custom-widgets-the-following-component-is-host-independent-it-contains-no"),
+            locale.text("custom-widgets-the-following-widget-is-host-independent-it-contains-no"),
         )),
         Box::new(code_panel(locale, Theme::blue_dark(), "counter.rs", COUNTER, "docs-code")),
         Box::new(copy(
@@ -188,7 +188,7 @@ pub fn custom_widgets(locale: Locale) -> impl Widget {
         Box::new(heading(2, "docs-heading", locale.text("custom-widgets-choose-a-trait-closure-or-plain-function"))),
         Box::new(copy(
             "docs-paragraph",
-            locale.text("custom-widgets-implement-widget-when-the-component-has-a-reusable-name"),
+            locale.text("custom-widgets-implement-widget-when-the-widget-has-a-reusable-name"),
         )),
         Box::new(code_panel(locale, Theme::blue_dark(), "save_button.rs", CLOSURE, "docs-code")),
         Box::new(copy(

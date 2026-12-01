@@ -1,5 +1,5 @@
 use crate::Locale;
-use crate::{Route, components::link, components::*};
+use crate::{Route, widgets::link, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
 
@@ -12,7 +12,7 @@ edition = "2024"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { version = "=0.6.0", default-features = false, features = ["web"] }
+glory = { git = "https://github.com/glory-rs/glory", rev = "073c63dc49424083903b83e1f2bca84ee5a15d59", default-features = false, features = ["web"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.129"
@@ -128,7 +128,7 @@ pub fn web(locale: Locale) -> impl Widget {
                 locale.text("display-widget-guide-title"),
             ),
             copy("", locale.text("display-widget-guide-body")),
-            crate::components::link(
+            crate::widgets::link(
                 locale,
                 locale.text("display-home-link"),
                 Route::Display,

@@ -1,6 +1,6 @@
 pub mod app;
 pub mod assets;
-pub mod components;
+pub mod widgets;
 pub mod examples;
 pub mod i18n;
 pub mod metadata;

@@ -1,5 +1,5 @@
 use crate::Locale;
-use crate::{Route, components::link, components::*};
+use crate::{Route, widgets::link, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
 
@@ -166,7 +166,7 @@ pub fn widgets(locale: Locale) -> impl Widget {
         Box::new(view().class("docs-callout").fill((
             copy("docs-callout-title", locale.text("display-widget-guide-title")),
             copy("", locale.text("display-widget-guide-body")),
-            crate::components::link(
+            crate::widgets::link(
                 locale,
                 locale.text("display-home-link"),
                 Route::Display,

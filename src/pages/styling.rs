@@ -1,5 +1,5 @@
 use crate::Locale;
-use crate::{Route, components::*};
+use crate::{Route, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
 
@@ -170,7 +170,7 @@ pub fn styling(locale: Locale) -> impl Widget {
                 locale.text("display-widget-guide-title"),
             ),
             copy("", locale.text("display-widget-guide-body")),
-            crate::components::link(
+            crate::widgets::link(
                 locale,
                 locale.text("display-home-link"),
                 Route::Display,

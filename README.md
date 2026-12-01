@@ -2,7 +2,7 @@
 
 The official Glory learning site, built with Glory semantic widgets and Sapid. The site uses synchronous static generation and WebAssembly hydration; page UI and behavior use the semantic Widget API in Rust. The documented XML display examples compile against the same pinned release source.
 
-The content follows Glory 0.6.0: its HTML/CSS display contract, optional XML DSL, shared templates, built-in semantic widgets, custom Widget implementations, reactivity, styling, WebAssembly, SSR, hydration, and cross-platform hosts.
+The content follows the pinned Glory 0.9.1 development revision: its HTML/CSS display contract, optional XML DSL, shared templates, built-in semantic widgets, custom Widget implementations, reactivity, styling, WebAssembly, SSR, hydration, and cross-platform hosts.
 
 ## Pages
 
@@ -38,7 +38,7 @@ gate is `node tests/routing-browser.cjs`, also run by `scripts/build.ps1 -Browse
 
 ## Documentation navigation
 
-The global menu contains Docs, API source, and the [Sapid component
+The global menu contains Docs, API source, and the [Sapid widget
 library](https://sapid.taidge.org/). Docs stays current throughout `/docs/` and
 `/zh/docs/`; the sidebar alone identifies the current chapter. Ancestor links
 use `aria-current="location"`, while an exact page uses `aria-current="page"`.
@@ -52,7 +52,7 @@ short in both languages and put explanations in the lead. The getting-started
 snippet is compiled from `src/examples/getting_started.rs`; the Web guide
 provides the complete browser host setup.
 
-The API source link and installation examples use the Glory 0.6.0 release.
+The API source link and installation examples use the same Glory Git revision as the site.
 `deploy/dependencies.json` pins its exact source commit for reproducible site builds.
 
 `src/navigation.rs` supplies the sidebar and the documentation overview with one
@@ -133,7 +133,7 @@ Build artifacts, Cargo target files, temporary files, and reports stay under `ta
 
 - `src/app.rs` — shared route-driven application
 - `src/routes.rs` — bounded route and metadata catalogue
-- `src/components.rs` — navigation, footer, documentation, and code widgets
+- `src/widgets.rs` — navigation, footer, documentation, and code widgets
 - `src/pages/` — home, learning guides, and 404 page
 - `src/web.rs` — browser History, launch, and hydration host
 - `src/bin/generate.rs` — static HTML generation from Glory SSR snapshots
@@ -143,7 +143,7 @@ Build artifacts, Cargo target files, temporary files, and reports stay under `ta
 ## Display and semantic APIs
 
 The optional `glory/dsl` feature adds `view!`, `template!`, `field!` and
-`#[component]`; handwritten display templates need only `web`. Both use the same
+`#[widget]`; handwritten display templates need only `web`. Both use the same
 sparse browser host. Raw HTML does not instantiate a semantic Widget per element.
 Direct display currently supports browser CSR; its SSR/hydration, Apace and
 controlled-input migrations remain pending. Semantic widgets retain their

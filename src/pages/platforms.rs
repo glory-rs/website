@@ -1,5 +1,5 @@
 use crate::Locale;
-use crate::{Route, components::*};
+use crate::{Route, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
 
@@ -31,7 +31,7 @@ desktop = ["glory/apace-shell"]
 desktop-accessibility = ["glory/apace-accesskit"]
 
 [dependencies]
-glory = { version = "=0.6.0", default-features = false }"#;
+glory = { git = "https://github.com/glory-rs/glory", rev = "073c63dc49424083903b83e1f2bca84ee5a15d59", default-features = false }"#;
 
 const WEB_AND_SSR: &str = r#"// Native server: produce a versioned fragment for an otherwise empty mount.
 let snapshot = glory::ssr::snapshot(counter())?;
@@ -69,17 +69,17 @@ pub fn platforms(locale: Locale) -> impl Widget {
         Box::new(heading(1, "docs-title", locale.text("platforms-share-widgets-across-platforms"))),
         Box::new(copy(
             "docs-lead",
-            locale.text("platforms-keep-application-components-in-terms-of-widget-scope-semantic"),
+            locale.text("platforms-keep-application-widgets-in-terms-of-widget-scope-semantic"),
         )),
         Box::new(view().class("docs-callout").fill((
             copy("docs-callout-title", locale.text("display-widget-guide-title")),
             copy("", locale.text("display-widget-guide-body")),
-            crate::components::link(locale, locale.text("display-home-link"), Route::Display, "text-link"),
+            crate::widgets::link(locale, locale.text("display-home-link"), Route::Display, "text-link"),
         ))),
-        Box::new(heading(2, "docs-heading", locale.text("platforms-write-the-shared-component-once"))),
+        Box::new(heading(2, "docs-heading", locale.text("platforms-write-the-shared-widget-once"))),
         Box::new(copy(
             "docs-paragraph",
-            locale.text("platforms-this-component-contains-no-web-sys-html-document-or"),
+            locale.text("platforms-this-widget-contains-no-web-sys-html-document-or"),
         )),
         Box::new(code_panel(locale, Theme::blue_dark(), "shared.rs", SHARED_COUNTER, "docs-code")),
         Box::new(heading(2, "docs-heading", locale.text("platforms-forward-only-the-features-you-use"))),
@@ -111,7 +111,7 @@ pub fn platforms(locale: Locale) -> impl Widget {
         ))),
         Box::new(heading(2, "docs-heading", locale.text("platforms-mobile-title"))),
         Box::new(copy("docs-paragraph", locale.text("platforms-mobile-body"))),
-        Box::new(external(locale.text("platforms-mobile-link"), "https://github.com/glory-rs/glory/blob/v0.6.0/examples/mobile/README.md", "text-link")),
+        Box::new(external(locale.text("platforms-mobile-link"), "https://github.com/glory-rs/glory/blob/073c63dc49424083903b83e1f2bca84ee5a15d59/examples/mobile/README.md", "text-link")),
         Box::new(view().class("docs-callout").fill((
             copy("docs-callout-title", locale.text("platforms-sharing-semantics-does-not-erase-platform-differences")),
             copy("", locale.text("platforms-cross-platform-widgets-do-not-guarantee-pixel-identical-output")),
