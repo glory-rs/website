@@ -1,5 +1,5 @@
 use crate::Locale;
-use crate::{Route, components::link, components::*};
+use crate::{Route, widgets::link, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
 
@@ -7,7 +7,7 @@ const INSTALL: &str = r#"[lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { version = "=0.6.0", default-features = false, features = ["web"] }
+glory = { git = "https://github.com/glory-rs/glory", rev = "073c63dc49424083903b83e1f2bca84ee5a15d59", default-features = false, features = ["web"] }
 
 # Add hosts only when your application needs them:
 # features = ["web", "ssr", "hydrate"]"#;

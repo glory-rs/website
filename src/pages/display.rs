@@ -1,9 +1,9 @@
-use crate::{Locale, Route, components::link, components::*};
+use crate::{Locale, Route, widgets::link, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
 
 const INSTALL: &str = r#"[dependencies]
-glory = { version = "=0.6.0", default-features = false, features = ["dsl"] }
+glory = { git = "https://github.com/glory-rs/glory", rev = "073c63dc49424083903b83e1f2bca84ee5a15d59", default-features = false, features = ["dsl"] }
 
 # dsl includes web and the optional XML compiler.
 # Handwritten display templates only need features = ["web"]."#;

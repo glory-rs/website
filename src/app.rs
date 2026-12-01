@@ -1,4 +1,4 @@
-use crate::{Route, SiteRoute, components, pages};
+use crate::{Route, SiteRoute, widgets, pages};
 use glory::prelude::*;
 
 pub fn request_navigation(request: sapid::AnchorRequest) {
@@ -37,9 +37,9 @@ pub(crate) fn page(route: SiteRoute) -> Box<dyn Widget> {
         view()
             .class(format!("glory-site {}{section}", theme.class()))
             .fill((
-                components::header(locale, route.page),
+                widgets::header(locale, route.page),
                 content,
-                components::footer(locale),
+                widgets::footer(locale),
             )),
     )
 }

@@ -1,4 +1,4 @@
-use crate::{Locale, Route, components::link, components::*, examples::i18n_shared::language_demo};
+use crate::{Locale, Route, widgets::link, widgets::*, examples::i18n_shared::language_demo};
 use glory::prelude::*;
 use sapid::{CodeLanguage, Theme};
 

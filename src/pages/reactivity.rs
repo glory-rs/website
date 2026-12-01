@@ -1,5 +1,5 @@
 use crate::Locale;
-use crate::{Route, components::*, pages::home::counter};
+use crate::{Route, widgets::*, pages::home::counter};
 use glory::prelude::*;
 use sapid::Theme;
 

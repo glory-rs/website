@@ -253,7 +253,7 @@ fn documentation_section_stays_current_for_every_chapter_in_both_languages() {
     for locale in Locale::ALL {
         for route in Route::ALL.into_iter().chain([Route::NotFound]) {
             let app = App::memory();
-            app.mount(glory_website::components::header(locale, route))
+            app.mount(glory_website::widgets::header(locale, route))
                 .unwrap();
             let active: Vec<_> = nodes(&app)
                 .into_iter()

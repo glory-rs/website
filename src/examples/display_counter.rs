@@ -1,6 +1,6 @@
 use glory::display::prelude::*;
 
-#[component]
+#[widget]
 pub fn Counter(scope: &Scope, initial: usize) -> impl Widget {
     let count = scope.cage(initial);
     view! {
