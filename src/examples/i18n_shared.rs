@@ -1,8 +1,7 @@
+use glory::i18n::{Args, I18n, Locale};
+use glory::prelude::*;
+
 use super::i18n_catalog::catalog;
-use glory::{
-    i18n::{Args, I18n, Locale},
-    prelude::*,
-};
 
 // Both the server and browser call this before constructing the widget.
 pub fn locale_for_path(path: &str) -> Locale {

@@ -1,7 +1,8 @@
-use crate::Locale;
-use crate::{Route, widgets::link, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
+
+use crate::widgets::{link, *};
+use crate::{Locale, Route};
 
 const BUILD_ONCE: &str = r#"use glory::prelude::*;
 

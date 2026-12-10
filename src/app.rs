@@ -1,5 +1,6 @@
-use crate::{Route, SiteRoute, widgets, pages};
 use glory::prelude::*;
+
+use crate::{Route, SiteRoute, pages, widgets};
 
 pub fn request_navigation(request: sapid::AnchorRequest) {
     #[cfg(target_arch = "wasm32")]

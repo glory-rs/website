@@ -11,7 +11,7 @@ try {
     $env:CARGO_INCREMENTAL = '0'
 
     New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
-    cargo fmt --all -- --check
+    cargo +nightly fmt --package glory-website -- --check
     if ($LASTEXITCODE -ne 0) { throw 'format check failed' }
     cargo test --locked --all-targets
     if ($LASTEXITCODE -ne 0) { throw 'native tests failed' }

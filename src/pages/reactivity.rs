@@ -1,7 +1,9 @@
-use crate::Locale;
-use crate::{Route, widgets::*, pages::home::counter};
 use glory::prelude::*;
 use sapid::Theme;
+
+use crate::pages::home::counter;
+use crate::widgets::*;
+use crate::{Locale, Route};
 
 const REACTIVE_CODE: &str = r#"let count = scope.cage(1_u64);
 let parity = scope

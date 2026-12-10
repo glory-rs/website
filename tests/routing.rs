@@ -1,9 +1,9 @@
-use glory::{
-    prelude::*,
-    routing::{Bootstrap, Error, Location, MemoryHistory, Router},
-};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use glory::prelude::*;
+use glory::routing::{Bootstrap, Error, Location, MemoryHistory, Router};
 use glory_website::{Locale, Route, SiteRoute, routing};
-use std::{cell::RefCell, rc::Rc};
 
 #[test]
 fn shared_definitions_match_both_languages_aliases_and_real_not_found() {

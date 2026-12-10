@@ -1,7 +1,8 @@
-use crate::Locale;
-use crate::{Route, widgets::link, widgets::*};
 use glory::prelude::*;
 use glory::render::Role;
+
+use crate::widgets::{link, *};
+use crate::{Locale, Route};
 
 pub fn not_found(locale: Locale) -> impl Widget {
     view().role(Role::Main).class("not-found").fill((

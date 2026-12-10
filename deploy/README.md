@@ -70,7 +70,7 @@ The Windows runner checks out `website`, `glory`, and `sapid` as sibling folders
 SHAs. Update that file to adopt a new dependency revision. A push to a dependency
 repository alone does not trigger a website deployment.
 
-Rust 1.98.0, wasm-bindgen-cli 0.2.129, and Wrangler 4.152.0 are pinned. Rust
+Rust 1.99.0, wasm-bindgen-cli 0.2.129, and Wrangler 4.152.0 are pinned. Rust
 toolchains, Cargo caches/targets, npm cache, temporary files, and site output
 are under `target/verification/glory-website`. The workflow verifies Cargo's actual
 target directory before compiling the site.

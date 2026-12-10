@@ -1,7 +1,8 @@
-use crate::Locale;
-use crate::{Route, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
+
+use crate::widgets::*;
+use crate::{Locale, Route};
 
 const SHARED_COUNTER: &str = r#"use glory::prelude::*;
 

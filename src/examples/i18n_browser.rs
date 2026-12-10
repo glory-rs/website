@@ -1,6 +1,8 @@
-use super::i18n_shared::{language_demo, locale_for_path};
 use std::cell::RefCell;
+
 use wasm_bindgen::JsValue;
+
+use super::i18n_shared::{language_demo, locale_for_path};
 
 thread_local! {
     static APP: RefCell<Option<glory::web::WebApp>> = const { RefCell::new(None) };

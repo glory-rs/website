@@ -3,13 +3,14 @@ name: Deploy website to Cloudflare Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-pages-production
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'cloudflare-pages-production' }}
   cancel-in-progress: false
 
 env:
@@ -18,12 +19,29 @@ env:
   CARGO_INCREMENTAL: '0'
   CARGO_BUILD_JOBS: '2'
   WRANGLER_SEND_METRICS: 'false'
-  RUST_VERSION: 1.98.0
+  RUST_VERSION: 1.99.0
   WASM_BINDGEN_VERSION: 0.2.130
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/website/target/verification/glory-website/browsers
 
 jobs:
+  source:
+    name: Spelling and formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+        with:
+          config: typos.toml
+      - name: Install nightly rustfmt
+        run: rustup toolchain install nightly --profile minimal --component rustfmt
+      - name: Check Rust formatting
+        run: |
+          cargo +nightly fmt --package glory-website -- --check
   deploy:
+    needs: source
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 45
@@ -105,8 +123,6 @@ jobs:
           if ([IO.Path]::GetFullPath($metadata.target_directory) -ne [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR)) { throw 'Cargo target must be on D drive' }
           cargo test --locked --all-targets
           if ($LASTEXITCODE -ne 0) { throw 'Native tests failed' }
-          cargo fmt --all -- --check
-          if ($LASTEXITCODE -ne 0) { throw 'Formatting failed' }
           cargo clippy --locked --all-targets -- -D warnings
           if ($LASTEXITCODE -ne 0) { throw 'Native Clippy failed' }
           cargo clippy --locked --lib --target wasm32-unknown-unknown -- -D warnings

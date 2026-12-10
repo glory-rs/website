@@ -1,12 +1,8 @@
-use glory::{
-    i18n::{Args, Error, Locale},
-    render::{Event, NodeId, Props},
-    ui::App,
-};
-use glory_website::{
-    Route, SiteRoute, app,
-    examples::{i18n_catalog, i18n_server, i18n_shared},
-};
+use glory::i18n::{Args, Error, Locale};
+use glory::render::{Event, NodeId, Props};
+use glory::ui::App;
+use glory_website::examples::{i18n_catalog, i18n_server, i18n_shared};
+use glory_website::{Route, SiteRoute, app};
 
 fn plain(value: &str) -> String {
     value.replace(['\u{2068}', '\u{2069}'], "")

@@ -1,5 +1,6 @@
-use glory::i18n::{Args, Catalog, I18n};
 use std::rc::Rc;
+
+use glory::i18n::{Args, Catalog, I18n};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Locale {

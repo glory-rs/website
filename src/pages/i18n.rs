@@ -1,6 +1,9 @@
-use crate::{Locale, Route, widgets::link, widgets::*, examples::i18n_shared::language_demo};
 use glory::prelude::*;
 use sapid::{CodeLanguage, Theme};
+
+use crate::examples::i18n_shared::language_demo;
+use crate::widgets::{link, *};
+use crate::{Locale, Route};
 
 const INSTALL: &str = r#"[lib]
 crate-type = ["cdylib", "rlib"]

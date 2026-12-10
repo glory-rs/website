@@ -98,7 +98,7 @@ See [deployment setup and troubleshooting](deploy/README.md).
 
 ## Requirements
 
-- Rust 1.94 or newer
+- Rust 1.99 or newer
 - `wasm32-unknown-unknown`
 - `wasm-bindgen-cli` 0.2.129
 - PowerShell and Python 3 for the build/preview scripts

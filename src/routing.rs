@@ -1,13 +1,13 @@
 //! Shared declarations for static generation, hydration and client navigation.
-use crate::{Locale, Route, SiteRoute};
-use glory::{
-    prelude::*,
-    routing::{
-        Location, MatchPlan, MemoryHistory, RouteDef, RouteKey, Router, RouterHandle, Routes,
-        SlashPolicy,
-    },
-};
 use std::rc::Rc;
+
+use glory::prelude::*;
+use glory::routing::{
+    Location, MatchPlan, MemoryHistory, RouteDef, RouteKey, Router, RouterHandle, Routes,
+    SlashPolicy,
+};
+
+use crate::{Locale, Route, SiteRoute};
 
 pub const SCHEMA: &str = "glory-website-routing-v1";
 
@@ -62,7 +62,7 @@ pub fn routes() -> Routes {
 
 pub fn site_route(location: &Location, plan: &MatchPlan) -> SiteRoute {
     if let Some(matched) = plan.chain.last()
-        && let Some((_, site, _)) = entries().find(|(key, _, _)| key.id() == matched.id)
+        && let Some((_, site, _)) = entries().find(|(key, ..)| key.id() == matched.id)
     {
         return site;
     }

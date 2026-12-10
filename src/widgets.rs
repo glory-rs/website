@@ -1,9 +1,10 @@
-use crate::Locale;
-use crate::navigation::{self, API_URL, SAPID_URL};
-use crate::{Route, app::request_navigation};
 use glory::prelude::*;
 use glory::render::{Current, Role};
 use sapid::Theme;
+
+use crate::app::request_navigation;
+use crate::navigation::{self, API_URL, SAPID_URL};
+use crate::{Locale, Route};
 
 pub fn copy(class: &str, content: impl Into<Vary<String>>) -> impl Widget {
     sapid::text()

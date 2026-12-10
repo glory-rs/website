@@ -1,7 +1,8 @@
-use crate::Locale;
-use crate::{Route, widgets::*};
 use glory::prelude::*;
 use sapid::Theme;
+
+use crate::widgets::*;
+use crate::{Locale, Route};
 
 const PLAIN_HTML: &str = r#"use glory::prelude::*;
 use glory::ssr::Document;

@@ -1,7 +1,9 @@
-use crate::{Locale, Route, SiteRoute, metadata};
-use glory::routing::{Bootstrap, Location, RouterHandle};
 use std::cell::RefCell;
+
+use glory::routing::{Bootstrap, Location, RouterHandle};
 use wasm_bindgen::prelude::*;
+
+use crate::{Locale, Route, SiteRoute, metadata};
 
 thread_local! {
     static RUNNING: RefCell<Option<glory::web::routing::RoutingApp>> = const { RefCell::new(None) };

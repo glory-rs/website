@@ -11,4 +11,5 @@ AttributeIDSupressMenu = "AttributeIDSupressMenu"
 [default.extend-words]
 
 [files]
-extend-exclude = ["**/*.js", "**/*.css", "**/*.html", "examples/*/static/**/*.*"]
+ignore-hidden = false
+extend-exclude = [".git/**", "**/*.js", "**/*.css", "**/*.html", "examples/*/static/**/*.*"]

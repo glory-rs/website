@@ -1,9 +1,8 @@
+use std::error::Error;
+use std::fs;
+use std::path::{Path, PathBuf};
+
 use glory_website::{Locale, Route, SiteRoute, app, metadata};
-use std::{
-    error::Error,
-    fs,
-    path::{Path, PathBuf},
-};
 
 fn output_path(directory: &Path, route: SiteRoute) -> PathBuf {
     let path = route.path();

@@ -1,5 +1,6 @@
-use glory::i18n::{Args, Catalog, Error, Locale};
 use std::rc::Rc;
+
+use glory::i18n::{Args, Catalog, Error, Locale};
 
 pub fn catalog() -> Rc<Catalog> {
     let catalog = Catalog::new(
