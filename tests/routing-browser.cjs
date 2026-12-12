@@ -1,14 +1,15 @@
 const { localBuildPath } = require("../scripts/local-build-paths.cjs");
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { chromium } = require(process.env.GLORY_PLAYWRIGHT || 'D:/Works/glory-rs/glory/tests/playwright/node_modules/playwright');
+const { chromium } = require(process.env.GLORY_PLAYWRIGHT || '../../glory/tests/playwright/node_modules/playwright');
+fs.mkdirSync(localBuildPath('glory-website'), { recursive: true });
 const base = process.env.GLORY_WEBSITE_BASE || 'http://127.0.0.1:8796';
-process.env.TEMP = process.env.TMP = localBuildPath('glory-website/tmp');
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.GLORY_CHROME ? { executablePath: process.env.GLORY_CHROME } : {}) });
   const report = { checks: [], errors: [] };
   try {
-    const page = await browser.newPage();
+    // Isolate history restoration from CSS smooth scrolling between documents.
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
     page.on('pageerror', error => report.errors.push(error.message));
     const ready = () => page.waitForFunction(() => window.gloryReady);
     const frames = () => page.evaluate(async () => { for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame); });
@@ -28,7 +29,11 @@ process.env.TEMP = process.env.TMP = localBuildPath('glory-website/tmp');
     assert.equal(await page.evaluate(() => history.state.otherApplication), 'retained');
     await page.getByRole('button', { name: 'Add one to the counter' }).click();
     await page.waitForFunction(() => document.querySelector('.counter-label').textContent.includes('1'));
-    await page.evaluate(() => scrollTo(0, 400)); await frames();
+    const scrollDown = async () => {
+      await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
+      await page.waitForFunction(() => Math.abs(scrollY - 400) < 5);
+    };
+    await scrollDown();
     await navigate('/?source=router'); await frames();
     assert(await page.evaluate(() => window.ssrCounter === document.querySelector('.counter-label')));
     assert(await page.evaluate(() => Math.abs(scrollY - 400) < 5));
@@ -37,10 +42,18 @@ process.env.TEMP = process.env.TMP = localBuildPath('glory-website/tmp');
     assert(await page.evaluate(() => window.ssrCounter === document.querySelector('.counter-label')));
     assert(await page.locator('.counter-label').first().textContent().then(text => text.includes('1')));
     assert.notEqual(await page.evaluate(() => history.state.__glory_routing_v1), firstKey);
-    await page.evaluate(() => scrollTo(0, 400)); await frames();
+    await scrollDown();
     await navigate('/docs/'); await page.getByRole('heading', { name: 'Getting started', exact: true }).waitFor();
-    await page.goBack(); await ready(); await frames();
-    assert(await page.evaluate(() => Math.abs(scrollY - 400) < 5));
+    await page.waitForFunction(() => scrollY === 0); await frames();
+    await page.goBack();
+    await page.waitForURL('**/index.html?source=alias');
+    await page.locator('.counter-label').first().waitFor();
+    // Same-document traversal keeps gloryReady true through the transition.
+    // Wait for the router's scheduled scroll restoration.
+    await page.waitForFunction(() => Math.abs(scrollY - 400) < 5).catch(async error => {
+      console.error(await page.evaluate(() => ({ url: location.href, scrollY, height: document.documentElement.scrollHeight })));
+      throw error;
+    });
     report.checks.push('SSR identity, foreign history state, query/alias page retention and entry-keyed scroll restoration');
     await navigate('/zh/not-a-page?source=router');
     await page.getByRole('heading', { name: '页面不存在', exact: true }).waitFor();

@@ -15,7 +15,6 @@ concurrency:
 
 env:
   BUILD_ROOT: ${{ github.workspace }}/website/target/verification/glory-website
-  CARGO_TARGET_DIR: ${{ github.workspace }}/website/target
   CARGO_INCREMENTAL: '0'
   CARGO_BUILD_JOBS: '2'
   WRANGLER_SEND_METRICS: 'false'
@@ -25,7 +24,7 @@ env:
 
 jobs:
   source:
-    name: Spelling and formatting
+    name: Spelling
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,14 +34,8 @@ jobs:
       - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
         with:
           config: typos.toml
-      - name: Install nightly rustfmt
-        run: rustup toolchain install nightly --profile minimal --component rustfmt
-      - name: Check Rust formatting
-        run: |
-          cargo +nightly fmt --package glory-website -- --check
-  deploy:
+  verify:
     needs: source
-    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -63,12 +56,7 @@ jobs:
           foreach ($name in @('glory','sapid')) {
             if ($dependencies.$name.revision -notmatch '^[a-f0-9]{40}$') { throw "Invalid revision for $name" }
             "$($name)_repository=$($dependencies.$name.repository)" >> $env:GITHUB_OUTPUT
-            $sourceRef = $dependencies.$name.revision
-            if ($dependencies.$name.development_ref) {
-              if ($dependencies.$name.development_ref -ne 'main') { throw 'Unsupported development source ref' }
-              $sourceRef = 'main'
-            }
-            "$($name)_revision=$sourceRef" >> $env:GITHUB_OUTPUT
+            "$($name)_revision=$($dependencies.$name.revision)" >> $env:GITHUB_OUTPUT
           }
 
       - name: Check out Glory
@@ -87,27 +75,9 @@ jobs:
           path: sapid
           persist-credentials: false
 
-      - name: Check out coordinated development engines
-        shell: bash
+      - name: Prepare the website build directory
         run: |
-          for engine in apace takia wingy; do
-            if [ ! -d ../$engine/.git ]; then git clone --depth 1 https://github.com/glory-rs/$engine ../$engine; fi
-          done
-
-      - name: Prepare D drive build directories
-        run: |
-          if (-not (Test-Path D:/)) { throw 'This build requires a D drive' }
-          New-Item -ItemType Directory -Force -Path $env:BUILD_ROOT,$env:TEMP | Out-Null
-
-      - name: Cache Rust tools and build outputs on D drive
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ${{ github.workspace }}/website/target/verification/glory-website/cargo
-            ${{ github.workspace }}/website/target/verification/glory-website/rustup
-            ${{ github.workspace }}/website/target/verification/glory-website/target
-            ${{ github.workspace }}/website/target/verification/glory-website/tools
-          key: website-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.WASM_BINDGEN_VERSION }}-${{ hashFiles('website/Cargo.lock', 'website/deploy/dependencies.json') }}
+          New-Item -ItemType Directory -Force -Path $env:BUILD_ROOT | Out-Null
 
       - name: Install Rust
         run: |
@@ -116,11 +86,14 @@ jobs:
           rustup default $env:RUST_VERSION
           if ($LASTEXITCODE -ne 0) { throw 'Rust selection failed' }
 
-      - name: Verify Cargo output directory and run native tests
+      - name: Install nightly rustfmt
+        run: rustup toolchain install nightly --profile minimal --component rustfmt
+      - name: Check Rust formatting
         run: |
-          $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { throw 'Cargo metadata failed' }
-          if ([IO.Path]::GetFullPath($metadata.target_directory) -ne [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR)) { throw 'Cargo target must be on D drive' }
+          cargo +nightly fmt --package glory-website -- --check
+
+      - name: Run native tests and Clippy
+        run: |
           cargo test --locked --all-targets
           if ($LASTEXITCODE -ne 0) { throw 'Native tests failed' }
           cargo clippy --locked --all-targets -- -D warnings
@@ -169,6 +142,8 @@ jobs:
             if (-not $ready) { throw 'Preview server did not start' }
             node tests/browser.cjs
             if ($LASTEXITCODE -ne 0) { throw 'Bilingual browser acceptance failed' }
+            node tests/routing-browser.cjs
+            if ($LASTEXITCODE -ne 0) { throw 'Routing browser acceptance failed' }
             node scripts/cache-browser.cjs "$env:BUILD_ROOT/dist"
             if ($LASTEXITCODE -ne 0) { throw 'Browser cache rollover acceptance failed' }
           } finally { Stop-Process -Id $server.Id -ErrorAction SilentlyContinue }
@@ -182,6 +157,7 @@ jobs:
           retention-days: 30
 
       - name: Deploy to Cloudflare Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

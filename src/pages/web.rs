@@ -13,11 +13,11 @@ edition = "2024"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", rev = "073c63dc49424083903b83e1f2bca84ee5a15d59", default-features = false, features = ["web"] }
+glory = { git = "https://github.com/glory-rs/glory", rev = "40d1595a5804a7e47933268e833e2acf6fb8f9ff", default-features = false, features = ["web"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wasm-bindgen = "=0.2.129"
-web-sys = { version = "=0.3.106", features = ["Window", "Document", "Element"] }"#;
+wasm-bindgen = "=0.2.130"
+web-sys = { version = "=0.3.107", features = ["Window", "Document", "Element"] }"#;
 
 const START: &str = r#"use glory::prelude::*;
 use std::cell::RefCell;

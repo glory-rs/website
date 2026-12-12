@@ -5,7 +5,7 @@ use crate::widgets::{link, *};
 use crate::{Locale, Route};
 
 const INSTALL: &str = r#"[dependencies]
-glory = { git = "https://github.com/glory-rs/glory", rev = "073c63dc49424083903b83e1f2bca84ee5a15d59", default-features = false, features = ["dsl"] }
+glory = { git = "https://github.com/glory-rs/glory", rev = "40d1595a5804a7e47933268e833e2acf6fb8f9ff", default-features = false, features = ["dsl"] }
 
 # dsl includes web and the optional XML compiler.
 # Handwritten display templates only need features = ["web"]."#;

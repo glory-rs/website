@@ -1,12 +1,11 @@
 const { localBuildPath } = require("../scripts/local-build-paths.cjs");
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.GLORY_PLAYWRIGHT || 'D:/Works/glory-rs/glory/tests/playwright/node_modules/playwright');
+const { chromium } = require(process.env.GLORY_PLAYWRIGHT || '../../glory/tests/playwright/node_modules/playwright');
 
-process.env.TEMP = process.env.TMP = localBuildPath('glory-website/tmp');
+fs.mkdirSync(localBuildPath('glory-website'), { recursive: true });
 const base = process.env.GLORY_WEBSITE_BASE || 'http://127.0.0.1:8796';
 const output = process.env.GLORY_WEBSITE_REPORT || localBuildPath('glory-website/browser-report.json');
-fs.mkdirSync(process.env.TEMP, { recursive: true });
 const plain = text => text.replace(/[\u2068\u2069]/g, '');
 
 (async () => {
@@ -60,7 +59,7 @@ const plain = text => text.replace(/[\u2068\u2069]/g, '');
       const globalNav = page.locator('.desktop-nav');
       assert.equal(await globalNav.getByRole('link').count(), 3);
       assert.equal(await globalNav.getByRole('link', { name: 'Sapid ↗', exact: true }).getAttribute('href'), 'https://sapid.taidge.org/');
-      assert.equal(await globalNav.locator('a[href="https://github.com/glory-rs/glory/tree/073c63dc49424083903b83e1f2bca84ee5a15d59/crates"]').count(), 1);
+      assert.equal(await globalNav.locator('a[href="https://github.com/glory-rs/glory/tree/40d1595a5804a7e47933268e833e2acf6fb8f9ff/crates"]').count(), 1);
       const chapters = await page.locator(`.docs-sidebar a[href^="${prefix}/docs/"]`).evaluateAll(links => links.map(link => link.getAttribute('href')));
       assert.equal(chapters.length, 11);
       for (const href of chapters) {
