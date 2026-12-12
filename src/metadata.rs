@@ -15,26 +15,47 @@ pub fn canonical(route: SiteRoute) -> String {
     format!("{ORIGIN}{}", route.path())
 }
 
-pub fn head(route: SiteRoute) -> String {
-    let title = escape(&route.title());
-    let description = escape(&route.description());
-    let canonical = canonical(route);
-    let mut result = format!(
-        "<title>{title}</title>\n<meta name=\"description\" content=\"{description}\">\n<meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{description}\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:url\" content=\"{canonical}\">\n<link rel=\"canonical\" href=\"{canonical}\">\n"
-    );
-    if route.page == Route::NotFound {
-        result.push_str("<meta name=\"robots\" content=\"noindex\">\n");
-    } else {
-        for locale in Locale::ALL {
-            result.push_str(&format!(
-                "<link rel=\"alternate\" hreflang=\"{}\" href=\"{}\">\n",
-                locale.tag(),
-                self::canonical(SiteRoute::new(locale, route.page))
-            ));
+pub(crate) struct PageHead {
+    pub title: String,
+    pub description: String,
+    pub canonical: String,
+    pub alternates: Vec<(&'static str, String)>,
+}
+
+fn alternates(page: Route) -> impl Iterator<Item = (&'static str, String)> {
+    Locale::ALL
+        .into_iter()
+        .map(|locale| (locale.tag(), locale))
+        .chain([("x-default", Locale::En)])
+        .filter(move |_| page != Route::NotFound)
+        .map(move |(tag, locale)| (tag, canonical(SiteRoute::new(locale, page))))
+}
+
+impl From<SiteRoute> for PageHead {
+    fn from(site: SiteRoute) -> Self {
+        Self {
+            title: site.title(),
+            description: site.description(),
+            canonical: canonical(site),
+            alternates: alternates(site.page).collect(),
         }
+    }
+}
+
+pub fn head(route: SiteRoute) -> String {
+    let page = PageHead::from(route);
+    let title = escape(&page.title);
+    let description = escape(&page.description);
+    let canonical = page.canonical;
+    let mut result = format!(
+        "<title>{title}</title>\n<meta name=\"description\" content=\"{description}\" data-glory-site>\n<meta property=\"og:title\" content=\"{title}\" data-glory-site>\n<meta property=\"og:description\" content=\"{description}\" data-glory-site>\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:url\" content=\"{canonical}\" data-glory-site>\n<link rel=\"canonical\" href=\"{canonical}\" data-glory-site>\n"
+    );
+    if page.alternates.is_empty() {
+        result.push_str("<meta name=\"robots\" content=\"noindex\" data-glory-site>\n");
+    }
+    for (tag, href) in page.alternates {
         result.push_str(&format!(
-            "<link rel=\"alternate\" hreflang=\"x-default\" href=\"{}\">\n",
-            self::canonical(SiteRoute::new(Locale::En, route.page))
+            "<link rel=\"alternate\" hreflang=\"{tag}\" href=\"{href}\" data-glory-site>\n"
         ));
     }
     result
@@ -92,17 +113,12 @@ pub fn sitemap() -> String {
                 "<url><loc>{}</loc>",
                 canonical(SiteRoute::new(locale, page))
             ));
-            for alternate in Locale::ALL {
+            for (tag, href) in alternates(page) {
                 xml.push_str(&format!(
-                    "<xhtml:link rel=\"alternate\" hreflang=\"{}\" href=\"{}\"/>",
-                    alternate.tag(),
-                    canonical(SiteRoute::new(alternate, page))
+                    "<xhtml:link rel=\"alternate\" hreflang=\"{tag}\" href=\"{href}\"/>"
                 ));
             }
-            xml.push_str(&format!(
-                "<xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{}\"/></url>\n",
-                canonical(SiteRoute::new(Locale::En, page))
-            ));
+            xml.push_str("</url>\n");
         }
     }
     xml.push_str("</urlset>\n");

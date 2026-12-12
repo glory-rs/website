@@ -42,116 +42,60 @@ impl From<Route> for SiteRoute {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum Route {
+// The page name also supplies stable router IDs for the canonical path and its alias.
+macro_rules! pages {
+    ($($(#[$attr:meta])* $page:ident => ($path:literal, $title:literal, $description:literal)),+ $(,)?) => {
+        #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+        pub enum Route { $($(#[$attr])* $page,)+ NotFound }
+
+        impl Route {
+            pub const ALL: [Self; [$(stringify!($page)),+].len()] = [$(Self::$page),+];
+
+            pub fn path(self) -> &'static str {
+                match self { $(Self::$page => $path,)+ Self::NotFound => "/404.html" }
+            }
+
+            pub fn title(self, locale: Locale) -> String {
+                locale.text(match self { $(Self::$page => $title,)+ Self::NotFound => "meta-page-not-found-glory" })
+            }
+
+            pub fn description(self, locale: Locale) -> String {
+                locale.text(match self { $(Self::$page => $description,)+ Self::NotFound => "meta-the-requested-glory-documentation-page-could-not-be-found" })
+            }
+        }
+
+        impl SiteRoute {
+            pub(crate) fn keys(self) -> [&'static str; 2] {
+                match (self.page, self.locale) {
+                    $(
+                        (Route::$page, Locale::En) => [stringify!($page), concat!("index.", stringify!($page))],
+                        (Route::$page, Locale::ZhCn) => [concat!("zh.", stringify!($page)), concat!("zh.index.", stringify!($page))],
+                    )+
+                    (Route::NotFound, _) => unreachable!("fallback pages have no router definition"),
+                }
+            }
+        }
+    };
+}
+
+pages! {
     #[default]
-    Home,
-    Docs,
-    Architecture,
-    Reactivity,
-    Display,
-    Widgets,
-    CustomWidgets,
-    Styling,
-    I18n,
-    Web,
-    Ssr,
-    Platforms,
-    NotFound,
+    Home => ("/", "meta-glory-semantic-ui-in-rust", "meta-learn-glory-s-semantic-ui-architecture-fine-grained-reactivity"),
+    Docs => ("/docs/", "meta-get-started-glory", "meta-install-glory-build-your-first-semantic-widget-and-choose"),
+    Architecture => ("/docs/architecture/", "meta-architecture-and-design-glory", "meta-understand-glory-s-retained-semantic-tree-typed-patches-explicit"),
+    Reactivity => ("/docs/reactivity/", "meta-fine-grained-reactivity-glory", "meta-owned-cage-bond-and-vary-values-provide-explicit-fine"),
+    Display => ("/docs/display/", "display-meta-title", "display-meta-description"),
+    Widgets => ("/docs/widgets/", "meta-built-in-widgets-glory", "meta-compose-interfaces-with-glory-s-built-in-semantic-elements"),
+    CustomWidgets => ("/docs/custom-widgets/", "meta-writing-custom-widgets-glory", "meta-implement-the-widget-trait-own-reactive-state-handle-semantic"),
+    Styling => ("/docs/styling/", "meta-styling-and-assets-glory", "meta-use-typed-styles-external-css-and-bounded-stylesheets-across"),
+    I18n => ("/docs/i18n/", "i18n-meta-title", "i18n-meta-description"),
+    Web => ("/docs/web/", "meta-web-applications-glory", "meta-launch-and-hydrate-a-glory-application-in-a-webassembly"),
+    Ssr => ("/docs/ssr/", "meta-ssr-and-hydration-glory", "meta-render-static-html-create-hydration-snapshots-transfer-resources-and"),
+    Platforms => ("/docs/platforms/", "meta-cross-platform-applications-glory", "meta-share-glory-widgets-across-web-ssr-and-apace-desktop"),
 }
 
 impl Route {
-    pub const ALL: [Route; 12] = [
-        Route::Home,
-        Route::Docs,
-        Route::Architecture,
-        Route::Reactivity,
-        Route::Display,
-        Route::Widgets,
-        Route::CustomWidgets,
-        Route::Styling,
-        Route::I18n,
-        Route::Web,
-        Route::Ssr,
-        Route::Platforms,
-    ];
-
     pub fn parse(path: &str) -> Self {
         crate::routing::parse(path).page
-    }
-
-    pub fn path(self) -> &'static str {
-        match self {
-            Self::Home => "/",
-            Self::Docs => "/docs/",
-            Self::Architecture => "/docs/architecture/",
-            Self::Reactivity => "/docs/reactivity/",
-            Self::Display => "/docs/display/",
-            Self::Widgets => "/docs/widgets/",
-            Self::CustomWidgets => "/docs/custom-widgets/",
-            Self::Styling => "/docs/styling/",
-            Self::I18n => "/docs/i18n/",
-            Self::Web => "/docs/web/",
-            Self::Ssr => "/docs/ssr/",
-            Self::Platforms => "/docs/platforms/",
-            Self::NotFound => "/404.html",
-        }
-    }
-
-    pub fn title(self, locale: Locale) -> String {
-        match self {
-            Self::Home => locale.text("meta-glory-semantic-ui-in-rust"),
-            Self::Docs => locale.text("meta-get-started-glory"),
-            Self::Architecture => locale.text("meta-architecture-and-design-glory"),
-            Self::Reactivity => locale.text("meta-fine-grained-reactivity-glory"),
-            Self::Display => locale.text("display-meta-title"),
-            Self::Widgets => locale.text("meta-built-in-widgets-glory"),
-            Self::CustomWidgets => locale.text("meta-writing-custom-widgets-glory"),
-            Self::Styling => locale.text("meta-styling-and-assets-glory"),
-            Self::I18n => locale.text("i18n-meta-title"),
-            Self::Web => locale.text("meta-web-applications-glory"),
-            Self::Ssr => locale.text("meta-ssr-and-hydration-glory"),
-            Self::Platforms => locale.text("meta-cross-platform-applications-glory"),
-            Self::NotFound => locale.text("meta-page-not-found-glory"),
-        }
-    }
-
-    pub fn description(self, locale: Locale) -> String {
-        match self {
-            Self::Home => {
-                locale.text("meta-learn-glory-s-semantic-ui-architecture-fine-grained-reactivity")
-            }
-            Self::Docs => {
-                locale.text("meta-install-glory-build-your-first-semantic-widget-and-choose")
-            }
-            Self::Architecture => {
-                locale.text("meta-understand-glory-s-retained-semantic-tree-typed-patches-explicit")
-            }
-            Self::Reactivity => {
-                locale.text("meta-owned-cage-bond-and-vary-values-provide-explicit-fine")
-            }
-            Self::Display => locale.text("display-meta-description"),
-            Self::Widgets => {
-                locale.text("meta-compose-interfaces-with-glory-s-built-in-semantic-elements")
-            }
-            Self::CustomWidgets => {
-                locale.text("meta-implement-the-widget-trait-own-reactive-state-handle-semantic")
-            }
-            Self::Styling => {
-                locale.text("meta-use-typed-styles-external-css-and-bounded-stylesheets-across")
-            }
-            Self::I18n => locale.text("i18n-meta-description"),
-            Self::Web => {
-                locale.text("meta-launch-and-hydrate-a-glory-application-in-a-webassembly")
-            }
-            Self::Ssr => locale
-                .text("meta-render-static-html-create-hydration-snapshots-transfer-resources-and"),
-            Self::Platforms => {
-                locale.text("meta-share-glory-widgets-across-web-ssr-and-apace-desktop")
-            }
-            Self::NotFound => {
-                locale.text("meta-the-requested-glory-documentation-page-could-not-be-found")
-            }
-        }
     }
 }
