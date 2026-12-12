@@ -70,10 +70,10 @@ The Windows runner checks out `website`, `glory`, and `sapid` as sibling folders
 SHAs. Update that file to adopt a new dependency revision. A push to a dependency
 repository alone does not trigger a website deployment.
 
-Rust 1.99.0, wasm-bindgen-cli 0.2.129, and Wrangler 4.152.0 are pinned. Rust
-toolchains, Cargo caches/targets, npm cache, temporary files, and site output
-are under `target/verification/glory-website`. The workflow verifies Cargo's actual
-target directory before compiling the site.
+Rust 1.99.0, wasm-bindgen-cli 0.2.130, and Wrangler 4.152.0 are pinned. The
+workflow checks Cargo's target directory before compiling. Site output lives
+under `target/verification/glory-website`. Pull requests run the build and
+browser checks. Only the deployment step on main receives Cloudflare credentials.
 
 Native tests, strict native/WASM Clippy, and bilingual Chromium acceptance must
 pass before deployment. The browser gate uses the actual release WASM/SSR output
@@ -84,7 +84,7 @@ generated site is also retained as the `website-dist` Actions artifact for
 30 days, including when the later deployment step fails. Build-only checks
 do not require Cloudflare credentials.
 
-For a local production build with `wasm-bindgen` 0.2.129 on PATH:
+For a local production build with `wasm-bindgen` 0.2.130 on PATH:
 
 ```powershell
 ./scripts/build.ps1 -Release

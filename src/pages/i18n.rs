@@ -9,11 +9,11 @@ const INSTALL: &str = r#"[lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", rev = "0a46e2bd2f301807571b67f4a91776402eda8aeb", default-features = false, features = ["i18n", "ssr", "hydrate"] }
+glory = { git = "https://github.com/glory-rs/glory", rev = "40d1595a5804a7e47933268e833e2acf6fb8f9ff", default-features = false, features = ["i18n", "ssr", "hydrate"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wasm-bindgen = "=0.2.129"
-web-sys = { version = "=0.3.106", features = ["Window", "Document", "Element", "Location"] }"#;
+wasm-bindgen = "=0.2.130"
+web-sys = { version = "=0.3.107", features = ["Window", "Document", "Element", "Location"] }"#;
 
 pub fn i18n(locale: Locale) -> impl Widget {
     let prose = |key| copy("docs-paragraph", locale.text(key));

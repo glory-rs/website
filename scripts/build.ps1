@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $savedEnvironment = @{}
-$environmentNames = @('CARGO_HOME','CARGO_TARGET_DIR','CARGO_BUILD_JOBS','CARGO_INCREMENTAL','TEMP','TMP','PYTHONPYCACHEPREFIX','GLORY_WEBSITE_BASE','GLORY_WEBSITE_MEDIA')
+$environmentNames = @('CARGO_BUILD_JOBS','CARGO_INCREMENTAL','GLORY_WEBSITE_BASE','GLORY_WEBSITE_MEDIA')
 foreach ($name in $environmentNames) { $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 function Invoke-WebsiteCargo {
     param([string[]]$Arguments)
@@ -21,12 +21,12 @@ Push-Location $projectRoot
 try {
     $BuildRoot = [IO.Path]::GetFullPath($BuildRoot)
 
-    $env:CARGO_TARGET_DIR = Get-NormalCargoTarget
+    $targetDirectory = Get-NormalCargoTarget
     $env:CARGO_BUILD_JOBS = '2'
     $env:CARGO_INCREMENTAL = '0'
 
     $dist = "$BuildRoot/dist"
-    New-Item -ItemType Directory -Force -Path $BuildRoot,$env:TEMP | Out-Null
+    New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
     # Generate into an empty directory so removed routes/assets cannot survive a rebuild.
     if (Test-Path -LiteralPath $dist) { Remove-Item -LiteralPath $dist -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $dist | Out-Null
@@ -35,14 +35,14 @@ try {
     $env:GLORY_WEBSITE_MEDIA = "/$mediaDirectory"
     $metadata = & cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw 'website metadata failed' }
-    if ([IO.Path]::GetFullPath($metadata.target_directory) -ne [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR)) { throw "Unexpected website target: $($metadata.target_directory)" }
+    if ([IO.Path]::GetFullPath($metadata.target_directory) -ne [IO.Path]::GetFullPath($targetDirectory)) { throw "Unexpected website target: $($metadata.target_directory)" }
     Write-Output "Website target verified: $($metadata.target_directory)"
     if ((& $Bindgen --version).Trim() -ne 'wasm-bindgen 0.2.130') { throw 'website requires wasm-bindgen-cli 0.2.130' }
     $profile = if ($Release) { 'release' } else { 'debug' }
     $buildArguments = @('build','--locked','--lib','--target','wasm32-unknown-unknown')
     if ($Release) { $buildArguments += '--release' }
     Invoke-WebsiteCargo -Arguments $buildArguments
-    & $Bindgen "$env:CARGO_TARGET_DIR/wasm32-unknown-unknown/$profile/glory_website.wasm" --target web --out-dir $dist
+    & $Bindgen "$targetDirectory/wasm32-unknown-unknown/$profile/glory_website.wasm" --target web --out-dir $dist
     if ($LASTEXITCODE -ne 0) { throw 'website wasm-bindgen failed' }
     Copy-Item -LiteralPath styles/site.css -Destination "$dist/site.css" -Force
     Copy-Item -LiteralPath ../sapid/styles/sapid.css -Destination "$dist/sapid.css" -Force

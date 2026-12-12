@@ -2,7 +2,7 @@
 
 The official Glory learning site, built with Glory semantic widgets and Sapid. The site uses synchronous static generation and WebAssembly hydration; page UI and behavior use the semantic Widget API in Rust. The documented XML display examples compile against the same pinned release source.
 
-The content follows the pinned Glory 0.9.1 development revision: its HTML/CSS display contract, optional XML DSL, shared templates, built-in semantic widgets, custom Widget implementations, reactivity, styling, WebAssembly, SSR, hydration, and cross-platform hosts.
+The content follows the pinned Glory 0.11.0 revision: its HTML/CSS display contract, optional XML DSL, shared templates, built-in semantic widgets, custom Widget implementations, reactivity, styling, WebAssembly, SSR, hydration, and cross-platform hosts.
 
 ## Pages
 
@@ -92,6 +92,7 @@ the language menu and demo in both guide routes. Example resources live in
 
 Pushes to `main` build and publish the production site at
 <https://glory.taidge.org/> through GitHub Actions and Cloudflare Pages.
+Pull requests run the same build and browser checks without deploying.
 The workflow checks out the dependency revisions pinned in
 `deploy/dependencies.json`, runs native tests, and generates release HTML/WASM.
 See [deployment setup and troubleshooting](deploy/README.md).
@@ -100,7 +101,7 @@ See [deployment setup and troubleshooting](deploy/README.md).
 
 - Rust 1.99 or newer
 - `wasm32-unknown-unknown`
-- `wasm-bindgen-cli` 0.2.129
+- `wasm-bindgen-cli` 0.2.130
 - PowerShell and Python 3 for the build/preview scripts
 - Playwright for optional browser acceptance (the script reuses `../glory/tests/playwright`)
 

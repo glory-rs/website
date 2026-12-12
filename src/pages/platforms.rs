@@ -32,7 +32,7 @@ desktop = ["glory/apace-shell"]
 desktop-accessibility = ["glory/apace-accesskit"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", rev = "073c63dc49424083903b83e1f2bca84ee5a15d59", default-features = false }"#;
+glory = { git = "https://github.com/glory-rs/glory", rev = "40d1595a5804a7e47933268e833e2acf6fb8f9ff", default-features = false }"#;
 
 const WEB_AND_SSR: &str = r#"// Native server: produce a versioned fragment for an otherwise empty mount.
 let snapshot = glory::ssr::snapshot(counter())?;
@@ -112,7 +112,7 @@ pub fn platforms(locale: Locale) -> impl Widget {
         ))),
         Box::new(heading(2, "docs-heading", locale.text("platforms-mobile-title"))),
         Box::new(copy("docs-paragraph", locale.text("platforms-mobile-body"))),
-        Box::new(external(locale.text("platforms-mobile-link"), "https://github.com/glory-rs/glory/blob/073c63dc49424083903b83e1f2bca84ee5a15d59/examples/mobile/README.md", "text-link")),
+        Box::new(external(locale.text("platforms-mobile-link"), "https://github.com/glory-rs/glory/blob/40d1595a5804a7e47933268e833e2acf6fb8f9ff/examples/mobile/README.md", "text-link")),
         Box::new(view().class("docs-callout").fill((
             copy("docs-callout-title", locale.text("platforms-sharing-semantics-does-not-erase-platform-differences")),
             copy("", locale.text("platforms-cross-platform-widgets-do-not-guarantee-pixel-identical-output")),
