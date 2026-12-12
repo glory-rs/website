@@ -1,9 +1,9 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use glory::routing::{Bootstrap, Location, RouterHandle};
 use wasm_bindgen::prelude::*;
 
-use crate::{Locale, Route, SiteRoute, metadata};
+use crate::{SiteRoute, metadata};
 
 thread_local! {
     static RUNNING: RefCell<Option<glory::web::routing::RoutingApp>> = const { RefCell::new(None) };
@@ -16,35 +16,32 @@ fn window() -> Result<web_sys::Window, String> {
 fn present(route: SiteRoute) -> Result<(), String> {
     let window = window()?;
     let document = window.document().ok_or("Missing browser document")?;
-    document.set_title(&route.title());
+    let page = metadata::PageHead::from(route);
+    document.set_title(&page.title);
     if let Some(html) = document.document_element() {
         html.set_attribute("lang", route.locale.tag())
             .map_err(|_| "Could not set document language")?;
     }
     let set = |selector: &str, name: &str, value: &str| -> Result<(), String> {
         document
-            .query_selector(selector)
+            .query_selector(&format!("head > {selector}[data-glory-site]"))
             .map_err(|_| "Invalid metadata selector")?
             .ok_or_else(|| format!("Missing metadata {selector}"))?
             .set_attribute(name, value)
             .map_err(|_| "Could not update metadata".to_owned())
     };
-    set("meta[name=description]", "content", &route.description())?;
-    set("meta[property='og:title']", "content", &route.title())?;
+    set("meta[name=description]", "content", &page.description)?;
+    set("meta[property='og:title']", "content", &page.title)?;
     set(
         "meta[property='og:description']",
         "content",
-        &route.description(),
+        &page.description,
     )?;
-    set(
-        "meta[property='og:url']",
-        "content",
-        &metadata::canonical(route),
-    )?;
-    set("link[rel=canonical]", "href", &metadata::canonical(route))?;
+    set("meta[property='og:url']", "content", &page.canonical)?;
+    set("link[rel=canonical]", "href", &page.canonical)?;
     // These belong to the outer document, outside Glory's hydrated root.
     let nodes = document
-        .query_selector_all("link[rel=alternate][hreflang], meta[name=robots]")
+        .query_selector_all("head > link[data-glory-site][rel=alternate], head > meta[data-glory-site][name=robots]")
         .map_err(|_| "Invalid metadata selector")?;
     for index in 0..nodes.length() {
         if let Some(node) = nodes.item(index)
@@ -57,10 +54,12 @@ fn present(route: SiteRoute) -> Result<(), String> {
         .query_selector("head")
         .map_err(|_| "Missing head")?
         .ok_or("Missing head")?;
-    if route.page == Route::NotFound {
+    if page.alternates.is_empty() {
         let meta = document
             .create_element("meta")
             .map_err(|_| "Could not create metadata")?;
+        meta.set_attribute("data-glory-site", "")
+            .map_err(|_| "Could not mark metadata")?;
         meta.set_attribute("name", "robots")
             .map_err(|_| "Could not set metadata")?;
         meta.set_attribute("content", "noindex")
@@ -68,21 +67,15 @@ fn present(route: SiteRoute) -> Result<(), String> {
         head.append_child(&meta)
             .map_err(|_| "Could not append metadata")?;
     } else {
-        for (tag, locale) in [
-            ("en", Locale::En),
-            ("zh-CN", Locale::ZhCn),
-            ("x-default", Locale::En),
-        ] {
+        for (tag, href) in page.alternates {
             let link = document
                 .create_element("link")
                 .map_err(|_| "Could not create metadata")?;
             for (key, value) in [
+                ("data-glory-site", ""),
                 ("rel", "alternate"),
                 ("hreflang", tag),
-                (
-                    "href",
-                    &metadata::canonical(SiteRoute::new(locale, route.page)),
-                ),
+                ("href", href.as_str()),
             ] {
                 link.set_attribute(key, value)
                     .map_err(|_| "Could not set metadata")?;
@@ -134,11 +127,16 @@ pub fn start() -> Result<(), JsValue> {
     let definitions = crate::routing::routes();
     let build = move |scope: &glory::Scope, router: RouterHandle| {
         let observed = router.clone();
+        let presented = Cell::new(None);
         scope.effect(move || {
             if let Ok(snapshot) = observed.snapshot() {
                 let site = crate::routing::site_route(snapshot.location(), &snapshot.plan);
-                if let Err(error) = present(site) {
-                    report(error);
+                if presented.get() != Some(site) {
+                    presented.set(None);
+                    match present(site) {
+                        Ok(()) => presented.set(Some(site)),
+                        Err(error) => report(error),
+                    }
                 }
             }
         });

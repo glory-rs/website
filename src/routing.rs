@@ -11,58 +11,30 @@ use crate::{Locale, Route, SiteRoute};
 
 pub const SCHEMA: &str = "glory-website-routing-v1";
 
-macro_rules! declarations {
-    ($($page:ident),* $(,)?) => { &[$((Route::$page, [
-        stringify!($page), concat!("zh.", stringify!($page)),
-        concat!("index.", stringify!($page)), concat!("zh.index.", stringify!($page)),
-    ])),*] };
-}
-const PAGES: &[(Route, [&str; 4])] = declarations![
-    Home,
-    Docs,
-    Architecture,
-    Reactivity,
-    Display,
-    Widgets,
-    CustomWidgets,
-    Styling,
-    I18n,
-    Web,
-    Ssr,
-    Platforms,
-];
-
-fn entries() -> impl Iterator<Item = (RouteKey<()>, SiteRoute, String)> {
-    PAGES.iter().flat_map(|(page, ids)| {
+fn sites() -> impl Iterator<Item = SiteRoute> {
+    Route::ALL.into_iter().flat_map(|page| {
         Locale::ALL
             .into_iter()
-            .enumerate()
-            .flat_map(move |(language, locale)| {
-                let site = SiteRoute::new(locale, *page);
-                let path = site.path();
-                [
-                    (RouteKey::new(ids[language]), site, path.clone()),
-                    (
-                        RouteKey::new(ids[language + 2]),
-                        site,
-                        format!("{path}index.html"),
-                    ),
-                ]
-            })
+            .map(move |locale| SiteRoute::new(locale, page))
     })
 }
 
 pub fn routes() -> Routes {
     let mut builder = Routes::builder().slash_policy(SlashPolicy::Ignore);
-    for (key, _, path) in entries() {
-        builder = builder.root(RouteDef::new(key, path));
+    for site in sites() {
+        let [canonical, alias] = site.keys();
+        let path = site.path();
+        let index = format!("{path}index.html");
+        builder = builder
+            .root(RouteDef::new(RouteKey::<()>::new(canonical), path))
+            .root(RouteDef::new(RouteKey::<()>::new(alias), index));
     }
     builder.finish().expect("static website routes")
 }
 
 pub fn site_route(location: &Location, plan: &MatchPlan) -> SiteRoute {
     if let Some(matched) = plan.chain.last()
-        && let Some((_, site, _)) = entries().find(|(key, ..)| key.id() == matched.id)
+        && let Some(site) = sites().find(|site| site.keys().contains(&matched.id.0))
     {
         return site;
     }

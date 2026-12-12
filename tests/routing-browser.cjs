@@ -8,8 +8,7 @@ const base = process.env.GLORY_WEBSITE_BASE || 'http://127.0.0.1:8796';
   const browser = await chromium.launch({ headless: true, ...(process.env.GLORY_CHROME ? { executablePath: process.env.GLORY_CHROME } : {}) });
   const report = { checks: [], errors: [] };
   try {
-    // Isolate history restoration from CSS smooth scrolling between documents.
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    const page = await browser.newPage();
     page.on('pageerror', error => report.errors.push(error.message));
     const ready = () => page.waitForFunction(() => window.gloryReady);
     const frames = () => page.evaluate(async () => { for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame); });
@@ -33,10 +32,18 @@ const base = process.env.GLORY_WEBSITE_BASE || 'http://127.0.0.1:8796';
       await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
       await page.waitForFunction(() => Math.abs(scrollY - 400) < 5);
     };
+    await page.evaluate(() => {
+      window.firstAlternate = document.querySelector('head link[hreflang=en]');
+      const foreign = document.createElement('meta');
+      foreign.name = 'robots';
+      foreign.content = 'noimageindex';
+      document.head.append(foreign);
+    });
     await scrollDown();
     await navigate('/?source=router'); await frames();
     assert(await page.evaluate(() => window.ssrCounter === document.querySelector('.counter-label')));
     assert(await page.evaluate(() => Math.abs(scrollY - 400) < 5));
+    assert(await page.evaluate(() => window.firstAlternate === document.querySelector('head link[hreflang=en]')));
     const firstKey = await page.evaluate(() => history.state.__glory_routing_v1);
     await navigate('/index.html?source=alias'); await frames();
     assert(await page.evaluate(() => window.ssrCounter === document.querySelector('.counter-label')));
@@ -59,6 +66,9 @@ const base = process.env.GLORY_WEBSITE_BASE || 'http://127.0.0.1:8796';
     await page.getByRole('heading', { name: '页面不存在', exact: true }).waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
     assert.equal(new URL(page.url()).pathname, '/zh/not-a-page');
+    assert.equal(await page.locator('head link[data-glory-site][hreflang]').count(), 0);
+    assert.equal(await page.locator('head meta[data-glory-site][name=robots]').getAttribute('content'), 'noindex');
+    assert.equal(await page.locator('head meta[name=robots]:not([data-glory-site])').getAttribute('content'), 'noimageindex');
     report.checks.push('Unknown internal URLs keep their address and render the localized fallback');
     const late = await browser.newPage();
     late.on('pageerror', error => report.errors.push(error.message));
