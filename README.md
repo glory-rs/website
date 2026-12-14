@@ -52,7 +52,7 @@ short in both languages and put explanations in the lead. The getting-started
 snippet is compiled from `src/examples/getting_started.rs`; the Web guide
 provides the complete browser host setup.
 
-The API source link and installation examples use the same Glory Git revision as the site.
+Installation examples use Glory's `main` branch. The API source link points to the revision used to build the site.
 `deploy/dependencies.json` pins its exact source commit for reproducible site builds.
 
 `src/navigation.rs` supplies the sidebar and the documentation overview with one

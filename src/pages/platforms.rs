@@ -32,7 +32,7 @@ desktop = ["glory/apace-shell"]
 desktop-accessibility = ["glory/apace-accesskit"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", rev = "40d1595a5804a7e47933268e833e2acf6fb8f9ff", default-features = false }"#;
+glory = { git = "https://github.com/glory-rs/glory", branch = "main", default-features = false }"#;
 
 const WEB_AND_SSR: &str = r#"// Native server: produce a versioned fragment for an otherwise empty mount.
 let snapshot = glory::ssr::snapshot(counter())?;
