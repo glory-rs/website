@@ -326,12 +326,6 @@ h3 {
   margin-left: auto;
 }
 
-.version {
-  color: rgba(245, 247, 252, 0.55);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.72rem;
-}
-
 .github-link {
   display: inline-flex;
   align-items: center;
@@ -1468,10 +1462,6 @@ h3 {
     min-height: 4.75rem;
   }
 
-  .version {
-    display: none;
-  }
-
   .hero {
     padding-top: 7.75rem;
     padding-bottom: 7.5rem;
@@ -1845,6 +1835,6 @@ html[lang="zh-CN"] .docs-paragraph,
 html[lang="zh-CN"] .docs-lead { line-height: 1.85; }
 @media (max-width: 600px) {
   .header-actions { gap: 0.55rem; }
-  .header-actions .version, .header-actions .github-link { display: none; }
+  .header-actions .github-link { display: none; }
   html[lang="zh-CN"] .hero-title { font-size: clamp(2rem, 8vw, 3rem); }
 }

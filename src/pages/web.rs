@@ -13,7 +13,7 @@ edition = "2024"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", rev = "40d1595a5804a7e47933268e833e2acf6fb8f9ff", default-features = false, features = ["web"] }
+glory = { git = "https://github.com/glory-rs/glory", branch = "main", default-features = false, features = ["web"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"

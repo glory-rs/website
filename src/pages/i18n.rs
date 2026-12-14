@@ -9,7 +9,7 @@ const INSTALL: &str = r#"[lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", rev = "40d1595a5804a7e47933268e833e2acf6fb8f9ff", default-features = false, features = ["i18n", "ssr", "hydrate"] }
+glory = { git = "https://github.com/glory-rs/glory", branch = "main", default-features = false, features = ["i18n", "ssr", "hydrate"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"
