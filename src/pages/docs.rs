@@ -4,14 +4,18 @@ use sapid::Theme;
 use crate::widgets::{link, *};
 use crate::{Locale, Route};
 
-const INSTALL: &str = r#"[lib]
+pub(super) const INSTALL: &str = manifest!(
+    r#"[lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", branch = "main", default-features = false, features = ["web"] }
+"#,
+    r#", features = ["web"]"#,
+    r#"
 
 # Add hosts only when your application needs them:
-# features = ["web", "ssr", "hydrate"]"#;
+# features = ["web", "ssr", "hydrate"]"#
+);
 
 const FIRST_APP: &str = include_str!("../examples/getting_started.rs");
 

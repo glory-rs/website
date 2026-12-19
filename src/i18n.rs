@@ -2,44 +2,55 @@ use std::rc::Rc;
 
 use glory::i18n::{Args, Catalog, I18n};
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum Locale {
-    #[default]
-    En,
-    ZhCn,
-}
-
-thread_local! {
-    // Only immutable resources are shared. The current language lives in SiteRoute.
-    static CATALOG: Rc<Catalog> = {
-        let catalog = Catalog::new("en", [
-            ("en", include_str!("../locales/en.ftl")),
-            ("zh-CN", include_str!("../locales/zh-CN.ftl")),
-        ]).expect("valid embedded Fluent resources");
-        assert!(catalog.validate_complete().is_empty(), "incomplete website translations");
-        Rc::new(catalog)
+macro_rules! languages {
+    ($($(#[$attr:meta])* $name:ident => ($tag:literal, $prefix:literal, $native:literal)),+ $(,)?) => {
+        #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+        pub enum Locale { $($(#[$attr])* $name,)+ }
+        impl Locale {
+            pub const ALL: [Self; [$($tag),+].len()] = [$(Self::$name),+];
+            pub fn tag(self) -> &'static str { match self { $(Self::$name => $tag,)+ } }
+            pub fn prefix(self) -> &'static str { match self { $(Self::$name => $prefix,)+ } }
+            pub fn native_name(self) -> &'static str { match self { $(Self::$name => $native,)+ } }
+        }
+        macro_rules! localized_keys {
+            ($locale:expr, $page:ident) => {
+                match $locale {
+                    $(crate::Locale::$name => [
+                        concat!($tag, ".", stringify!($page)),
+                        concat!($tag, ".index.", stringify!($page))
+                    ],)+
+                }
+            };
+        }
+        pub(crate) use localized_keys;
+        thread_local! {
+            static CATALOG: Rc<Catalog> = {
+                let catalog = Catalog::new(Locale::default().tag(), [
+                    $(($tag, include_str!(concat!("../locales/", $tag, ".ftl"))),)+
+                ]).expect("valid embedded Fluent resources");
+                assert!(catalog.validate_complete().is_empty(), "incomplete website translations");
+                Rc::new(catalog)
+            };
+        }
     };
 }
 
+languages! {
+    #[default] En => ("en", "", "English"),
+    ZhCn => ("zh-CN", "/zh", "简体中文"),
+}
+
 impl Locale {
-    pub const ALL: [Self; 2] = [Self::En, Self::ZhCn];
-    pub fn tag(self) -> &'static str {
-        match self {
-            Self::En => "en",
-            Self::ZhCn => "zh-CN",
-        }
-    }
-    pub fn other(self) -> Self {
-        match self {
-            Self::En => Self::ZhCn,
-            Self::ZhCn => Self::En,
-        }
-    }
-    pub fn native_name(self) -> &'static str {
-        match self {
-            Self::En => "English",
-            Self::ZhCn => "简体中文",
-        }
+    pub(crate) fn for_path(path: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|locale| {
+                !locale.prefix().is_empty()
+                    && path
+                        .strip_prefix(locale.prefix())
+                        .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+            })
+            .unwrap_or_default()
     }
     pub fn context(self) -> I18n {
         I18n::new(

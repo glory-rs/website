@@ -19,10 +19,7 @@ fn shared_definitions_match_both_languages_aliases_and_real_not_found() {
                 let location =
                     Location::parse(if target.is_empty() { "/" } else { &target }).unwrap();
                 let plan = routes.resolve(&location).unwrap();
-                let language = match locale {
-                    Locale::En => "",
-                    Locale::ZhCn => "zh.",
-                };
+                let language = locale.tag();
                 let alias = if target.ends_with("index.html") {
                     "index."
                 } else {
@@ -30,7 +27,7 @@ fn shared_definitions_match_both_languages_aliases_and_real_not_found() {
                 };
                 assert_eq!(
                     plan.chain.last().unwrap().id.0,
-                    format!("{language}{alias}{page:?}")
+                    format!("{language}.{alias}{page:?}")
                 );
                 assert_eq!(routing::site_route(&location, &plan), site);
                 let seed = Bootstrap::new(&routes, location.clone(), routing::SCHEMA).unwrap();

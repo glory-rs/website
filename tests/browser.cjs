@@ -59,7 +59,7 @@ const plain = text => text.replace(/[\u2068\u2069]/g, '');
       const globalNav = page.locator('.desktop-nav');
       assert.equal(await globalNav.getByRole('link').count(), 3);
       assert.equal(await globalNav.getByRole('link', { name: 'Sapid ↗', exact: true }).getAttribute('href'), 'https://sapid.taidge.org/');
-      assert.equal(await globalNav.locator('a[href="https://github.com/glory-rs/glory/tree/40d1595a5804a7e47933268e833e2acf6fb8f9ff/crates"]').count(), 1);
+      assert.equal(await globalNav.locator('a[href="https://github.com/glory-rs/glory/tree/713505ffacbaf123cb0699968e53f70795d5c4b4/crates"]').count(), 1);
       const chapters = await page.locator(`.docs-sidebar a[href^="${prefix}/docs/"]`).evaluateAll(links => links.map(link => link.getAttribute('href')));
       assert.equal(chapters.length, 11);
       for (const href of chapters) {

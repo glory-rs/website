@@ -14,10 +14,7 @@ impl SiteRoute {
         crate::routing::parse(path)
     }
     pub fn path(self) -> String {
-        match self.locale {
-            Locale::En => self.page.path().to_owned(),
-            Locale::ZhCn => format!("/zh{}", self.page.path()),
-        }
+        format!("{}{}", self.locale.prefix(), self.page.path())
     }
     pub fn title(self) -> String {
         self.page.title(self.locale)
@@ -26,19 +23,14 @@ impl SiteRoute {
         self.page.description(self.locale)
     }
     /// Replace only the language/path, retaining the navigation context.
-    pub fn switch_path(self, search: &str, hash: &str) -> String {
-        format!(
-            "{}{}{}",
-            Self::new(self.locale.other(), self.page).path(),
-            search,
-            hash
-        )
+    pub fn switch_path(self, target: Locale, search: &str, hash: &str) -> String {
+        format!("{}{}{}", Self::new(target, self.page).path(), search, hash)
     }
 }
 
 impl From<Route> for SiteRoute {
     fn from(page: Route) -> Self {
-        Self::new(Locale::En, page)
+        Self::new(Locale::default(), page)
     }
 }
 
@@ -66,12 +58,9 @@ macro_rules! pages {
 
         impl SiteRoute {
             pub(crate) fn keys(self) -> [&'static str; 2] {
-                match (self.page, self.locale) {
-                    $(
-                        (Route::$page, Locale::En) => [stringify!($page), concat!("index.", stringify!($page))],
-                        (Route::$page, Locale::ZhCn) => [concat!("zh.", stringify!($page)), concat!("zh.index.", stringify!($page))],
-                    )+
-                    (Route::NotFound, _) => unreachable!("fallback pages have no router definition"),
+                match self.page {
+                    $(Route::$page => crate::i18n::localized_keys!(self.locale,$page),)+
+                    Route::NotFound => unreachable!("fallback pages have no router definition"),
                 }
             }
         }

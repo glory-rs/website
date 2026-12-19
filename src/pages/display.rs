@@ -4,11 +4,15 @@ use sapid::Theme;
 use crate::widgets::{link, *};
 use crate::{Locale, Route};
 
-const INSTALL: &str = r#"[dependencies]
-glory = { git = "https://github.com/glory-rs/glory", branch = "main", default-features = false, features = ["dsl"] }
+pub(super) const INSTALL: &str = manifest!(
+    r#"[dependencies]
+"#,
+    r#", features = ["dsl"]"#,
+    r#"
 
 # dsl includes web and the optional XML compiler.
-# Handwritten display templates only need features = ["web"]."#;
+# Handwritten display templates only need features = ["web"]."#
+);
 
 const HANDWRITTEN: &str = include_str!("../examples/display_label.rs");
 

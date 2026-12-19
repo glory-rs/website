@@ -2,3 +2,4 @@
 /dist/
 *.log
 .playwright-mcp/
+__pycache__/

@@ -5,15 +5,19 @@ use crate::examples::i18n_shared::language_demo;
 use crate::widgets::{link, *};
 use crate::{Locale, Route};
 
-const INSTALL: &str = r#"[lib]
+pub(super) const INSTALL: &str = manifest!(
+    r#"[lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", branch = "main", default-features = false, features = ["i18n", "ssr", "hydrate"] }
+"#,
+    r#", features = ["i18n", "ssr", "hydrate"]"#,
+    r#"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"
-web-sys = { version = "=0.3.107", features = ["Window", "Document", "Element", "Location"] }"#;
+web-sys = { version = "=0.3.107", features = ["Window", "Document", "Element", "Location"] }"#
+);
 
 pub fn i18n(locale: Locale) -> impl Widget {
     let prose = |key| copy("docs-paragraph", locale.text(key));

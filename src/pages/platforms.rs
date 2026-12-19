@@ -4,7 +4,7 @@ use sapid::Theme;
 use crate::widgets::*;
 use crate::{Locale, Route};
 
-const SHARED_COUNTER: &str = r#"use glory::prelude::*;
+pub(super) const SHARED_COUNTER: &str = r#"use glory::prelude::*;
 
 pub fn counter() -> impl Widget {
     widget(|scope| {
@@ -19,7 +19,8 @@ pub fn counter() -> impl Widget {
     })
 }"#;
 
-const FEATURES: &str = r#"[features]
+pub(super) const FEATURES: &str = manifest!(
+    r#"[features]
 default = []
 dsl = ["glory/dsl"]
 web = ["glory/web"]
@@ -32,7 +33,10 @@ desktop = ["glory/apace-shell"]
 desktop-accessibility = ["glory/apace-accesskit"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", branch = "main", default-features = false }"#;
+"#,
+    r#""#,
+    r#""#
+);
 
 const WEB_AND_SSR: &str = r#"// Native server: produce a versioned fragment for an otherwise empty mount.
 let snapshot = glory::ssr::snapshot(counter())?;
@@ -112,7 +116,7 @@ pub fn platforms(locale: Locale) -> impl Widget {
         ))),
         Box::new(heading(2, "docs-heading", locale.text("platforms-mobile-title"))),
         Box::new(copy("docs-paragraph", locale.text("platforms-mobile-body"))),
-        Box::new(external(locale.text("platforms-mobile-link"), "https://github.com/glory-rs/glory/blob/40d1595a5804a7e47933268e833e2acf6fb8f9ff/examples/mobile/README.md", "text-link")),
+        Box::new(external(locale.text("platforms-mobile-link"), "https://github.com/glory-rs/glory/blob/713505ffacbaf123cb0699968e53f70795d5c4b4/examples/mobile/README.md", "text-link")),
         Box::new(view().class("docs-callout").fill((
             copy("docs-callout-title", locale.text("platforms-sharing-semantics-does-not-erase-platform-differences")),
             copy("", locale.text("platforms-cross-platform-widgets-do-not-guarantee-pixel-identical-output")),

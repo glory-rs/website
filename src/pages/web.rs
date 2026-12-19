@@ -4,7 +4,8 @@ use sapid::Theme;
 use crate::widgets::{link, *};
 use crate::{Locale, Route};
 
-const CARGO: &str = r#"[package]
+pub(super) const CARGO: &str = manifest!(
+    r#"[package]
 name = "my_glory_app"
 version = "0.1.0"
 edition = "2024"
@@ -13,13 +14,16 @@ edition = "2024"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-glory = { git = "https://github.com/glory-rs/glory", branch = "main", default-features = false, features = ["web"] }
+"#,
+    r#", features = ["web"]"#,
+    r#"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"
-web-sys = { version = "=0.3.107", features = ["Window", "Document", "Element"] }"#;
+web-sys = { version = "=0.3.107", features = ["Window", "Document", "Element"] }"#
+);
 
-const START: &str = r#"use glory::prelude::*;
+pub(super) const START: &str = r#"use glory::prelude::*;
 use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
 

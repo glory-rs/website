@@ -1,0 +1,37 @@
+name: Mainline integration
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: website
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: glory-rs/glory
+          ref: main
+          path: glory
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: taidge/sapid
+          ref: main
+          path: sapid
+          persist-credentials: false
+      - shell: pwsh
+        working-directory: website
+        run: |
+          rustup target add wasm32-unknown-unknown
+          if ($LASTEXITCODE) { exit 1 }
+          git -C ../glory rev-parse HEAD
+          git -C ../sapid rev-parse HEAD
+          cargo test --all-targets
+          if ($LASTEXITCODE) { exit 1 }
+          ./scripts/check-snippets.ps1
