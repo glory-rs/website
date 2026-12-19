@@ -116,7 +116,7 @@ pub fn platforms(locale: Locale) -> impl Widget {
         ))),
         Box::new(heading(2, "docs-heading", locale.text("platforms-mobile-title"))),
         Box::new(copy("docs-paragraph", locale.text("platforms-mobile-body"))),
-        Box::new(external(locale.text("platforms-mobile-link"), "https://github.com/glory-rs/glory/blob/713505ffacbaf123cb0699968e53f70795d5c4b4/examples/mobile/README.md", "text-link")),
+        Box::new(external(locale.text("platforms-mobile-link"), "https://github.com/glory-rs/glory/blob/da6f05890f743982aa0739c9d627d8af2d7da11d/examples/mobile/README.md", "text-link")),
         Box::new(view().class("docs-callout").fill((
             copy("docs-callout-title", locale.text("platforms-sharing-semantics-does-not-erase-platform-differences")),
             copy("", locale.text("platforms-cross-platform-widgets-do-not-guarantee-pixel-identical-output")),
