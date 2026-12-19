@@ -4,7 +4,7 @@ use sapid::Theme;
 use crate::widgets::{link, *};
 use crate::{Locale, Route};
 
-const COUNTER: &str = r#"use glory::prelude::*;
+pub(super) const COUNTER: &str = r#"use glory::prelude::*;
 
 pub struct Counter;
 

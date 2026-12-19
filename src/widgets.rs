@@ -59,6 +59,7 @@ fn language_picker(locale: Locale, page: Route) -> impl Widget {
                     if let Some(window) = web_sys::window() {
                         let location = window.location();
                         let href = crate::SiteRoute::new(locale, page).switch_path(
+                            target,
                             &location.search().unwrap_or_default(),
                             &location.hash().unwrap_or_default(),
                         );

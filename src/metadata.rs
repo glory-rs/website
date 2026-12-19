@@ -26,7 +26,7 @@ fn alternates(page: Route) -> impl Iterator<Item = (&'static str, String)> {
     Locale::ALL
         .into_iter()
         .map(|locale| (locale.tag(), locale))
-        .chain([("x-default", Locale::En)])
+        .chain([("x-default", Locale::default())])
         .filter(move |_| page != Route::NotFound)
         .map(move |(tag, locale)| (tag, canonical(SiteRoute::new(locale, page))))
 }

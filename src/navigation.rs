@@ -2,7 +2,7 @@ use crate::Route;
 
 pub const SAPID_URL: &str = "https://sapid.taidge.org/";
 pub const API_URL: &str =
-    "https://github.com/glory-rs/glory/tree/40d1595a5804a7e47933268e833e2acf6fb8f9ff/crates";
+    "https://github.com/glory-rs/glory/tree/da6f05890f743982aa0739c9d627d8af2d7da11d/crates";
 
 pub struct Chapter {
     pub route: Route,

@@ -2,7 +2,7 @@
 
 The official Glory learning site, built with Glory semantic widgets and Sapid. The site uses synchronous static generation and WebAssembly hydration; page UI and behavior use the semantic Widget API in Rust. The documented XML display examples compile against the same pinned release source.
 
-The content follows the pinned Glory 0.11.0 revision: its HTML/CSS display contract, optional XML DSL, shared templates, built-in semantic widgets, custom Widget implementations, reactivity, styling, WebAssembly, SSR, hydration, and cross-platform hosts.
+The content follows the pinned Glory 0.14.0 revision: its HTML/CSS display contract, optional XML DSL, shared templates, built-in semantic widgets, custom Widget implementations, reactivity, styling, WebAssembly, SSR, hydration, and cross-platform hosts.
 
 ## Pages
 
@@ -154,3 +154,7 @@ Do not import both preludes into the same namespace.
 `src/examples/display_*.rs` are the actual source of the displayed guide snippets
 and compile on native and wasm32. The website enables `dsl` to check these
 examples; its pages continue to render/hydrate through semantic widgets and Sapid.
+
+### Installation checks
+
+Run `./scripts/check-snippets.ps1` to export the five install panels and check each package separately for wasm32. The command prints the resolved Glory commit and leaves the generated Cargo.lock under the website target. Pass `-Local` to substitute the sibling Glory checkout. The mainline workflow checks both sibling repositories at main. Deployment uses the commits in `deploy/dependencies.json`.

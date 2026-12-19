@@ -118,12 +118,11 @@ fn localized_routes_preserve_page_and_navigation_context() {
                 SiteRoute::parse(&format!("{}?q=rust#example", route.path())),
                 route
             );
-            let switched = route.switch_path("?q=rust", "#example");
-            assert_eq!(
-                SiteRoute::parse(&switched),
-                SiteRoute::new(locale.other(), page)
-            );
-            assert!(switched.ends_with("?q=rust#example"));
+            for target in Locale::ALL {
+                let switched = route.switch_path(target, "?q=rust", "#example");
+                assert_eq!(SiteRoute::parse(&switched), SiteRoute::new(target, page));
+                assert!(switched.ends_with("?q=rust#example"));
+            }
         }
     }
     assert_eq!(

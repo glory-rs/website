@@ -1,10 +1,10 @@
 {
   "glory": {
     "repository": "glory-rs/glory",
-    "revision": "40d1595a5804a7e47933268e833e2acf6fb8f9ff"
+    "revision": "da6f05890f743982aa0739c9d627d8af2d7da11d"
   },
   "sapid": {
     "repository": "taidge/sapid",
-    "revision": "92e4113f50526c578f4c1a11a6d7f78632feed83"
+    "revision": "7cbfb19ef4e31e5c79a18b466adef9e3c4510732"
   }
 }
